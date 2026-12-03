@@ -1,0 +1,99 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    background: #f2f5ef;
+    color: #18281e;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.layout {
+    width: min(100% - 2rem, 52rem);
+    margin: 0 auto;
+    padding-block: clamp(2rem, 8vw, 5rem);
+}
+
+.intro {
+    margin-bottom: 2rem;
+}
+
+.organization {
+    margin: 0 0 0.75rem;
+    color: #3d634b;
+    font-weight: 650;
+}
+
+h1 {
+    max-width: 17ch;
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 3.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+}
+
+.menu {
+    overflow: hidden;
+    border: 1px solid #d4dfd3;
+    border-radius: 1rem;
+    background: #fff;
+}
+
+.menu-heading {
+    padding: 1.25rem;
+    background: #e7f0e6;
+}
+
+.menu-heading h2,
+.menu-heading p {
+    margin: 0;
+}
+
+.menu-heading p {
+    margin-top: 0.25rem;
+    color: #3e5948;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid #e4eae2;
+    text-align: left;
+}
+
+thead {
+    color: #3e5948;
+    font-size: 0.875rem;
+}
+
+tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.dish,
+.category {
+    display: block;
+}
+
+.category {
+    margin-top: 0.2rem;
+    color: #486151;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.price {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
