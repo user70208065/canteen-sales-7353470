@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Category, Product
+from .models import Category, Product, StockBalance
 from .roles import ADMIN, MANAGER, configure_role_groups
 
 
@@ -74,3 +74,16 @@ class CatalogAdminTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context["adminform"].form.errors)
         self.assertFalse(Product.objects.exists())
+
+    def test_product_list_shows_stock_for_existing_and_new_products(self):
+        self.client.force_login(self.administrator)
+        category = Category.objects.create(name="Выпечка")
+        product = Product.objects.create(category=category, name="Пирожок", price="35.00")
+        Product.objects.create(category=category, name="Булочка", price="45.00")
+        StockBalance.objects.create(product=product, quantity=18)
+
+        response = self.client.get(reverse("admin:sales_product_changelist"))
+
+        self.assertContains(response, "Остаток порций")
+        self.assertContains(response, '<td class="field-stock_quantity">18</td>', html=True)
+        self.assertContains(response, '<td class="field-stock_quantity">0</td>', html=True)

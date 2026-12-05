@@ -59,6 +59,25 @@ class Product(models.Model):
         return self.name
 
 
+class StockBalance(models.Model):
+    product = models.OneToOneField(
+        Product, on_delete=models.PROTECT, related_name="stock_balance", verbose_name="позиция"
+    )
+    quantity = models.PositiveIntegerField("порций в наличии", default=0)
+
+    class Meta:
+        verbose_name = "остаток"
+        verbose_name_plural = "остатки"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(quantity__gte=0), name="sales_stock_nonnegative"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.product} — {self.quantity}"
+
+
 class SaleQuerySet(models.QuerySet):
     def visible_to(self, user):
         if not user.has_perm("sales.view_sale"):

@@ -17,7 +17,12 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("name", "category", "price", "is_active")
+    list_display = ("name", "category", "price", "is_active", "stock_quantity")
     list_filter = ("category", "is_active")
-    list_select_related = ("category",)
+    list_select_related = ("category", "stock_balance")
     search_fields = ("name", "category__name")
+
+    @admin.display(description="Остаток порций", ordering="stock_balance__quantity")
+    def stock_quantity(self, product):
+        balance = getattr(product, "stock_balance", None)
+        return balance.quantity if balance else 0
