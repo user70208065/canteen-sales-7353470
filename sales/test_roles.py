@@ -1,8 +1,10 @@
 from io import StringIO
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase
 
 from .roles import ADMIN, CASHIER, MANAGER
@@ -35,3 +37,42 @@ class RoleSetupTests(TestCase):
                     ),
                     permissions,
                 )
+
+
+class DemoAccountTests(TestCase):
+    @patch.dict(
+        "os.environ",
+        {
+            "CANTEEN_DEMO_ADMIN_PASSWORD": "local-admin-test-password",
+            "CANTEEN_DEMO_MANAGER_PASSWORD": "local-manager-test-password",
+            "CANTEEN_DEMO_CASHIER_PASSWORD": "local-cashier-test-password",
+        },
+    )
+    def test_seeded_users_authenticate_and_repeat_run_preserves_credentials(self):
+        call_command("seed_demo_users", stdout=StringIO())
+        users = get_user_model().objects
+        for role, username, password, staff in (
+            (ADMIN, "demo-admin", "local-admin-test-password", True),
+            (MANAGER, "demo-manager", "local-manager-test-password", False),
+            (CASHIER, "demo-cashier", "local-cashier-test-password", False),
+        ):
+            with self.subTest(role=role):
+                account = users.get(username=username)
+                self.assertTrue(self.client.login(username=username, password=password))
+                self.assertEqual(account.is_staff, staff)
+                self.assertFalse(account.is_superuser)
+                self.assertQuerySetEqual(account.groups.values_list("name", flat=True), [role])
+
+        with patch.dict("os.environ", {}, clear=True):
+            call_command("seed_demo_users", stdout=StringIO())
+        self.assertEqual(users.count(), 3)
+        self.assertTrue(
+            users.get(username="demo-cashier").check_password("local-cashier-test-password")
+        )
+
+    def test_seed_rejects_existing_account_without_expected_role(self):
+        users = get_user_model().objects
+        users.create_user(username="demo-admin")
+        with self.assertRaisesMessage(CommandError, "уже используется другой записью"):
+            call_command("seed_demo_users", stdout=StringIO())
+        self.assertEqual(users.count(), 1)
