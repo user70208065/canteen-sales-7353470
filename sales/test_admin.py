@@ -1,8 +1,10 @@
+from decimal import Decimal
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Category
+from .models import Category, Product
 from .roles import ADMIN, MANAGER, configure_role_groups
 
 
@@ -39,3 +41,36 @@ class CatalogAdminTests(TestCase):
         response = self.client.post(url, {"name": "Скрытая категория", "_save": "1"})
         self.assertRedirects(response, f"{reverse('admin:login')}?next={url}")
         self.assertFalse(Category.objects.exists())
+
+    def test_administrator_creates_changes_and_filters_products(self):
+        self.client.force_login(self.administrator)
+        category = Category.objects.create(name="Выпечка")
+        url = reverse("admin:sales_product_add")
+        index_url = reverse("admin:sales_product_changelist")
+        data = {"category": category.pk, "name": "Булочка", "price": "45.50", "_save": "1"}
+        response = self.client.post(url, {**data, "is_active": "on"})
+        self.assertRedirects(response, index_url)
+        product = Product.objects.get()
+        self.assertEqual(product.price, Decimal("45.50"))
+        self.assertTrue(product.is_active)
+
+        change_url = reverse("admin:sales_product_change", args=[product.pk])
+        response = self.client.post(change_url, {**data, "price": "49.00"})
+        self.assertRedirects(response, index_url)
+        product.refresh_from_db()
+        self.assertEqual(product.price, Decimal("49.00"))
+        self.assertFalse(product.is_active)
+        self.assertNotContains(self.client.get(index_url, {"is_active__exact": "1"}), "Булочка")
+        self.assertContains(self.client.get(index_url, {"is_active__exact": "0"}), "Булочка")
+
+    def test_administrator_cannot_save_a_negative_price(self):
+        self.client.force_login(self.administrator)
+        category = Category.objects.create(name="Выпечка")
+        response = self.client.post(
+            reverse("admin:sales_product_add"),
+            {"category": category.pk, "name": "Булочка", "price": "-1.00", "_save": "1"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["adminform"].form.errors)
+        self.assertFalse(Product.objects.exists())
