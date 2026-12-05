@@ -12,6 +12,8 @@ urlpatterns = [
         name="login",
     ),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("account/start/", views.account_entry, name="account_entry"),
+    path("account/", views.account_home, name="account_home"),
     path("sales/new/", views.sale_register, name="sale_register"),
     path("sales/<int:pk>/", views.sale_detail, name="sale_detail"),
 ]

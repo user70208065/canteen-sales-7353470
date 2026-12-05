@@ -70,5 +70,5 @@ TIME_ZONE = "Europe/Moscow"
 STATIC_URL = "/static/"
 
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "sale_register"
+LOGIN_REDIRECT_URL = "account_entry"
 LOGOUT_REDIRECT_URL = "home"

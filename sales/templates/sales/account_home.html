@@ -1,0 +1,13 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Личный кабинет · Столовая ООО «А»{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Личный кабинет</h1>
+    <p>Вы вошли как {{ user.get_short_name|default:user.username }}.</p>
+    {% if perms.sales.add_sale %}
+    <a href="{% url 'sale_register' %}">Зарегистрировать продажу</a>
+    {% endif %}
+</section>
+{% endblock %}

@@ -11,14 +11,19 @@
     <main class="layout">
         <nav class="site-nav" aria-label="Навигация">
             <a href="{% url 'home' %}">Учебное меню</a>
-            {% if not user.is_authenticated or perms.sales.add_sale %}
+            {% if perms.sales.add_sale and perms.sales.view_sale %}
             <a href="{% url 'sale_register' %}">Регистрация продажи</a>
+            {% endif %}
+            {% if perms.sales.view_sale %}
+            <a href="{% url 'account_home' %}">Личный кабинет</a>
             {% endif %}
             {% if user.is_authenticated %}
             <form action="{% url 'logout' %}" method="post">
                 {% csrf_token %}
                 <button type="submit" class="text-button">Выйти</button>
             </form>
+            {% else %}
+            <a href="{% url 'login' %}">Войти</a>
             {% endif %}
         </nav>
         {% block content %}{% endblock %}

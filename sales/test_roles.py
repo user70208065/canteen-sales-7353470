@@ -5,9 +5,10 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.urls import reverse
 
-from .roles import ADMIN, CASHIER, MANAGER
+from .roles import ADMIN, CASHIER, MANAGER, configure_role_groups
 
 
 class RoleSetupTests(TestCase):
@@ -76,3 +77,40 @@ class DemoAccountTests(TestCase):
         with self.assertRaisesMessage(CommandError, "уже используется другой записью"):
             call_command("seed_demo_users", stdout=StringIO())
         self.assertEqual(users.count(), 1)
+
+
+@override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
+class AccountEntryTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.groups = configure_role_groups()
+
+    def test_roles_land_on_their_workspace_and_get_relevant_links(self):
+        password = "workspace-test-password"
+        for role, route in (
+            (ADMIN, "account_home"),
+            (MANAGER, "account_home"),
+            (CASHIER, "sale_register"),
+        ):
+            with self.subTest(role=role):
+                account = get_user_model().objects.create_user(username=role, password=password)
+                account.groups.add(self.groups[role])
+                response = self.client.post(
+                    reverse("login"), {"username": account.username, "password": password}
+                )
+                self.assertRedirects(response, reverse("account_entry"), fetch_redirect_response=False)
+                self.assertRedirects(self.client.get(reverse("account_entry")), reverse(route))
+                response = self.client.get(reverse("account_home"))
+                self.assertContains(response, "Личный кабинет")
+                if role == CASHIER:
+                    self.assertContains(response, "Регистрация продажи")
+                else:
+                    self.assertNotContains(response, "Регистрация продажи")
+                self.client.logout()
+
+    def test_users_without_roles_cannot_open_the_workspace(self):
+        path = reverse("account_home")
+        self.assertRedirects(self.client.get(path), f"{reverse('login')}?next={path}")
+        account = get_user_model().objects.create_user(username="viewer")
+        self.client.force_login(account)
+        self.assertEqual(self.client.get(path).status_code, 403)

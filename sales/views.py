@@ -15,6 +15,23 @@ def home(request):
     return render(request, "sales/home.html", {"menu_items": DEMO_MENU})
 
 
+@require_safe
+@login_required
+def account_entry(request):
+    if request.user.has_perms(("sales.add_sale", "sales.view_sale")):
+        return redirect("sale_register")
+    if request.user.has_perm("sales.view_sale"):
+        return redirect("account_home")
+    return redirect("home")
+
+
+@require_safe
+@login_required
+@permission_required("sales.view_sale", raise_exception=True)
+def account_home(request):
+    return render(request, "sales/account_home.html")
+
+
 @require_http_methods(["GET", "POST"])
 @login_required
 @permission_required(("sales.add_sale", "sales.view_sale"), raise_exception=True)
