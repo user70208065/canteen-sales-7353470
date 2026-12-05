@@ -1,10 +1,17 @@
 from decimal import Decimal
+from io import StringIO
+from uuid import uuid4
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
+from django.core.management import call_command
 
 from django.db import IntegrityError, transaction
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from sales.models import Category, Product, Sale, SaleLine
+from sales.services import register_sale
 
 
 class HomePageTests(SimpleTestCase):
@@ -48,3 +55,98 @@ class SalesSchemaTests(TestCase):
             )
 
         self.assertEqual(self.sale.lines.count(), 0)
+
+
+class SaleRegistrationTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        category = Category.objects.create(name="Супы")
+        cls.product = Product.objects.create(
+            category=category, name="Борщ со сметаной", price=Decimal("95.00")
+        )
+        cls.cashier = get_user_model().objects.create_user(username="demo_cashier")
+        cls.cashier.user_permissions.add(
+            *Permission.objects.filter(
+                content_type__app_label="sales",
+                codename__in=("add_sale", "view_sale"),
+            )
+        )
+
+    def setUp(self):
+        self.client.force_login(self.cashier)
+        self.registration_url = reverse("sale_register")
+        self.data = {
+            "request_id": str(uuid4()),
+            "product": self.product.pk,
+            "quantity": 2,
+        }
+
+    def test_post_records_sale_at_catalog_price_and_displays_total(self):
+        self.data["unit_price"] = "1.00"
+        response = self.client.post(self.registration_url, self.data)
+        sale = Sale.objects.get(request_id=self.data["request_id"])
+        line = sale.lines.get()
+
+        self.assertEqual(line.unit_price, Decimal("95.00"))
+        self.assertEqual(line.quantity, 2)
+        self.assertEqual(sale.total, Decimal("190.00"))
+        self.assertRedirects(response, reverse("sale_detail", args=[sale.pk]))
+        self.assertContains(self.client.get(response["Location"]), "190,00&nbsp;₽")
+
+    def test_repeated_post_records_sale_once(self):
+        first = self.client.post(self.registration_url, self.data)
+        second = self.client.post(self.registration_url, self.data)
+
+        self.assertEqual(first["Location"], second["Location"])
+        self.assertEqual(Sale.objects.count(), 1)
+        self.assertEqual(SaleLine.objects.count(), 1)
+
+    def test_zero_quantity_does_not_record_sale(self):
+        self.data["quantity"] = 0
+        response = self.client.post(self.registration_url, self.data)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("quantity", response.context["form"].errors)
+        self.assertFalse(Sale.objects.exists())
+
+    def test_unavailable_product_does_not_record_sale(self):
+        Product.objects.filter(pk=self.product.pk).update(is_active=False)
+        response = self.client.post(self.registration_url, self.data)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("product", response.context["form"].errors)
+        self.assertFalse(Sale.objects.exists())
+
+    def test_closing_catalog_item_in_service_rolls_back_sale(self):
+        Product.objects.filter(pk=self.product.pk).update(is_active=False)
+        with self.assertRaises(Product.DoesNotExist):
+            register_sale(request_id=uuid4(), product_id=self.product.pk, quantity=1)
+
+        self.assertFalse(Sale.objects.exists())
+
+    def test_account_without_permissions_cannot_record_sale(self):
+        visitor = get_user_model().objects.create_user(username="demo_visitor")
+        self.client.force_login(visitor)
+        response = self.client.post(self.registration_url, self.data)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Sale.objects.exists())
+
+    def test_registration_requires_sign_in(self):
+        self.client.logout()
+        response = self.client.get(self.registration_url)
+
+        self.assertRedirects(response, reverse("login") + "?next=/sales/new/")
+
+
+class DemoMenuTests(TestCase):
+    def test_seed_command_is_repeatable_and_preserves_updated_prices(self):
+        call_command("seed_demo", stdout=StringIO())
+        Product.objects.filter(name="Борщ со сметаной").update(price=Decimal("105.00"))
+        call_command("seed_demo", stdout=StringIO())
+
+        self.assertEqual(Product.objects.count(), 4)
+        self.assertEqual(Category.objects.count(), 4)
+        self.assertEqual(
+            Product.objects.get(name="Борщ со сметаной").price, Decimal("105.00")
+        )

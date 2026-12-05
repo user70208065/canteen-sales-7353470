@@ -1,15 +1,45 @@
-from django.shortcuts import render
-from django.views.decorators.http import require_safe
+from uuid import uuid4
 
+from django.contrib.auth.decorators import login_required, permission_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods, require_safe
 
-DEMO_MENU = (
-    {"name": "Борщ со сметаной", "category": "Супы", "price": 95},
-    {"name": "Гречка с куриной котлетой", "category": "Горячее", "price": 175},
-    {"name": "Салат из свежих овощей", "category": "Салаты", "price": 85},
-    {"name": "Морс ягодный", "category": "Напитки", "price": 55},
-)
+from .demo_data import DEMO_MENU
+from .forms import SaleRegistrationForm
+from .models import Product, Sale
+from .services import register_sale
 
 
 @require_safe
 def home(request):
     return render(request, "sales/home.html", {"menu_items": DEMO_MENU})
+
+
+@require_http_methods(["GET", "POST"])
+@login_required
+@permission_required(("sales.add_sale", "sales.view_sale"), raise_exception=True)
+def sale_register(request):
+    if request.method == "POST":
+        form = SaleRegistrationForm(request.POST)
+        if form.is_valid():
+            try:
+                sale = register_sale(
+                    request_id=form.cleaned_data["request_id"],
+                    product_id=form.cleaned_data["product"].pk,
+                    quantity=form.cleaned_data["quantity"],
+                )
+            except Product.DoesNotExist:
+                form.add_error("product", "Позиция меню больше недоступна.")
+            else:
+                return redirect("sale_detail", pk=sale.pk)
+    else:
+        form = SaleRegistrationForm(initial={"request_id": uuid4()})
+    return render(request, "sales/sale_register.html", {"form": form})
+
+
+@require_safe
+@login_required
+@permission_required("sales.view_sale", raise_exception=True)
+def sale_detail(request, pk):
+    sale = get_object_or_404(Sale.objects.prefetch_related("lines__product"), pk=pk)
+    return render(request, "sales/sale_detail.html", {"sale": sale})

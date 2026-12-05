@@ -1,0 +1,43 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Продажа №{{ sale.pk }}{% endblock %}
+{% block content %}
+<header class="intro">
+    <p class="organization">Продажа записана</p>
+    <h1>Продажа №{{ sale.pk }}</h1>
+    <p>{{ sale.created_at|date:"d.m.Y H:i" }}</p>
+</header>
+<section class="menu" aria-labelledby="receipt-title">
+    <div class="menu-heading">
+        <h2 id="receipt-title">Состав продажи</h2>
+    </div>
+    <table aria-labelledby="receipt-title">
+        <thead>
+            <tr>
+                <th scope="col">Позиция</th>
+                <th scope="col" class="price">Сумма</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in sale.lines.all %}
+            <tr>
+                <th scope="row">
+                    <span class="dish">{{ line.product.name }}</span>
+                    <span class="category">{{ line.quantity }} × {{ line.unit_price|floatformat:2 }}&nbsp;₽</span>
+                </th>
+                <td class="price">{{ line.line_total|floatformat:2 }}&nbsp;₽</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th scope="row">Итого</th>
+                <td class="price"><strong>{{ sale.total|floatformat:2 }}&nbsp;₽</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+</section>
+{% if perms.sales.add_sale %}
+<p><a href="{% url 'sale_register' %}">Записать следующую продажу</a></p>
+{% endif %}
+{% endblock %}

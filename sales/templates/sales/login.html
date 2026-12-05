@@ -1,0 +1,14 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Вход в систему{% endblock %}
+{% block content %}
+<header class="intro">
+    <h1>Вход в систему</h1>
+</header>
+<form class="menu entry-form" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button type="submit" class="primary-button">Войти</button>
+</form>
+{% endblock %}

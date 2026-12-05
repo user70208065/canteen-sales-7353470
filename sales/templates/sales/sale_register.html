@@ -1,0 +1,13 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Регистрация продажи{% endblock %}
+{% block content %}
+<header class="intro">
+    <h1>Регистрация продажи</h1>
+</header>
+<form class="menu entry-form" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="primary-button">Записать продажу</button>
+</form>
+{% endblock %}

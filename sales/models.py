@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db import models
 from django.utils import timezone
 
@@ -41,6 +43,11 @@ class Product(models.Model):
 
 class Sale(models.Model):
     created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    request_id = models.UUIDField(null=True, unique=True, editable=False)
+
+    @property
+    def total(self):
+        return sum((line.line_total for line in self.lines.all()), Decimal("0.00"))
 
     class Meta:
         ordering = ["-created_at", "-pk"]
@@ -59,6 +66,10 @@ class SaleLine(models.Model):
     quantity = models.PositiveIntegerField()
     # Цена фиксируется при продаже и сохраняется при изменении меню.
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
+
+    @property
+    def line_total(self):
+        return self.unit_price * self.quantity
 
     class Meta:
         ordering = ["pk"]

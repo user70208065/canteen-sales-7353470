@@ -10,10 +10,12 @@
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py seed_demo
+.\.venv\Scripts\python.exe manage.py createsuperuser
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Откройте [стартовую страницу](http://127.0.0.1:8000/). Проект использует Django 5.2 LTS.
+Откройте [стартовую страницу](http://127.0.0.1:8000/). Для проверки регистрации продажи войдите созданной локальной учётной записью, выберите позицию учебного меню и укажите количество. Система покажет сохранённую сумму. Для обычной учётной записи нужны права `sales.add_sale` и `sales.view_sale`.
 
 ## Подключение PostgreSQL
 
@@ -28,6 +30,6 @@ python -m venv .venv
 .\.venv\Scripts\python.exe manage.py test
 ```
 
-Тесты проверяют стартовую страницу, сохранение цены продажи при изменении меню и ограничение на количество позиции.
+Тесты проверяют применение ограничений БД, доступ к регистрации продажи, расчёт суммы, повторную отправку формы и запись цены на момент продажи. Повторная загрузка демоданных сохраняет текущие цены уже существующих позиций.
 
-При подготовке первой итерации использован OpenAI Codex.
+При разработке использован OpenAI Codex.

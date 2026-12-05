@@ -1,8 +1,17 @@
+from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from sales.views import home
+from sales import views
 
 
 urlpatterns = [
-    path("", home, name="home"),
+    path("", views.home, name="home"),
+    path(
+        "login/",
+        auth_views.LoginView.as_view(template_name="sales/login.html"),
+        name="login",
+    ),
+    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("sales/new/", views.sale_register, name="sale_register"),
+    path("sales/<int:pk>/", views.sale_detail, name="sale_detail"),
 ]

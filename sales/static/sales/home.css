@@ -97,3 +97,67 @@ tbody tr:last-child > * {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-bottom: 2rem;
+}
+
+a,
+.text-button {
+    color: #24583a;
+}
+
+.text-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.entry-form {
+    padding: 1.25rem;
+}
+
+.entry-form label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 650;
+}
+
+.entry-form select,
+.entry-form input:not([type="hidden"]) {
+    width: min(100%, 24rem);
+    min-height: 2.6rem;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid #85a18e;
+    border-radius: 0.35rem;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.primary-button {
+    padding: 0.6rem 1rem;
+    border: 1px solid #24583a;
+    border-radius: 0.35rem;
+    background: #24583a;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid #18281e;
+    outline-offset: 3px;
+}
+
+.errorlist {
+    color: #9b2923;
+}
