@@ -44,6 +44,7 @@ def sale_register(request):
                     request_id=form.cleaned_data["request_id"],
                     product_id=form.cleaned_data["product"].pk,
                     quantity=form.cleaned_data["quantity"],
+                    cashier=request.user,
                 )
             except Product.DoesNotExist:
                 form.add_error("product", "Позиция меню больше недоступна.")
@@ -58,5 +59,6 @@ def sale_register(request):
 @login_required
 @permission_required("sales.view_sale", raise_exception=True)
 def sale_detail(request, pk):
-    sale = get_object_or_404(Sale.objects.prefetch_related("lines__product"), pk=pk)
+    sales = Sale.objects.visible_to(request.user).prefetch_related("lines__product")
+    sale = get_object_or_404(sales, pk=pk)
     return render(request, "sales/sale_detail.html", {"sale": sale})

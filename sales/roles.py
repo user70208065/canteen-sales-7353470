@@ -8,11 +8,12 @@ CASHIER = "Кассир"
 
 CATALOG_READ = {"view_category", "view_product"}
 SALES_READ = {"view_sale", "view_saleline"}
+TEAM_SALES_READ = SALES_READ | {"view_all_sales"}
 ROLE_PERMISSIONS = {
-    ADMIN: CATALOG_READ | SALES_READ | {
+    ADMIN: CATALOG_READ | TEAM_SALES_READ | {
         "add_category", "change_category", "add_product", "change_product",
     },
-    MANAGER: CATALOG_READ | SALES_READ,
+    MANAGER: CATALOG_READ | TEAM_SALES_READ,
     CASHIER: CATALOG_READ | SALES_READ | {"add_sale"},
 }
 

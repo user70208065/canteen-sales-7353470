@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -41,9 +42,27 @@ class Product(models.Model):
         return self.name
 
 
+class SaleQuerySet(models.QuerySet):
+    def visible_to(self, user):
+        if not user.has_perm("sales.view_sale"):
+            return self.none()
+        if user.has_perm("sales.view_all_sales"):
+            return self
+        return self.filter(cashier=user)
+
+
 class Sale(models.Model):
     created_at = models.DateTimeField(default=timezone.now, db_index=True)
     request_id = models.UUIDField(null=True, unique=True, editable=False)
+    cashier = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="registered_sales",
+        verbose_name="кассир",
+    )
+    objects = SaleQuerySet.as_manager()
 
     @property
     def total(self):
@@ -51,6 +70,7 @@ class Sale(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+        permissions = [("view_all_sales", "Может просматривать продажи всех кассиров")]
         verbose_name = "продажа"
         verbose_name_plural = "продажи"
 

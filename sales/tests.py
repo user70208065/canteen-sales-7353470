@@ -89,6 +89,7 @@ class SaleRegistrationTests(TestCase):
 
         self.assertEqual(line.unit_price, Decimal("95.00"))
         self.assertEqual(line.quantity, 2)
+        self.assertEqual(sale.cashier, self.cashier)
         self.assertEqual(sale.total, Decimal("190.00"))
         self.assertRedirects(response, reverse("sale_detail", args=[sale.pk]))
         self.assertContains(self.client.get(response["Location"]), "190,00&nbsp;₽")

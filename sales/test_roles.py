@@ -8,6 +8,7 @@ from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from .models import Sale
 from .roles import ADMIN, CASHIER, MANAGER, configure_role_groups
 
 
@@ -114,3 +115,22 @@ class AccountEntryTests(TestCase):
         account = get_user_model().objects.create_user(username="viewer")
         self.client.force_login(account)
         self.assertEqual(self.client.get(path).status_code, 403)
+
+    def test_cashier_only_sees_own_receipts_while_manager_can_view_legacy_sales(self):
+        users = get_user_model().objects
+        cashier = users.create_user(username="cashier")
+        cashier.groups.add(self.groups[CASHIER])
+        manager = users.create_user(username="manager")
+        manager.groups.add(self.groups[MANAGER])
+        own_sale = Sale.objects.create(cashier=cashier)
+        other_sale = Sale.objects.create(cashier=manager)
+        legacy_sale = Sale.objects.create()
+
+        self.client.force_login(cashier)
+        self.assertEqual(self.client.get(reverse("sale_detail", args=[own_sale.pk])).status_code, 200)
+        for sale in (other_sale, legacy_sale):
+            self.assertEqual(self.client.get(reverse("sale_detail", args=[sale.pk])).status_code, 404)
+
+        self.client.force_login(manager)
+        for sale in (own_sale, other_sale, legacy_sale):
+            self.assertEqual(self.client.get(reverse("sale_detail", args=[sale.pk])).status_code, 200)
