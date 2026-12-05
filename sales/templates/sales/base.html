@@ -17,6 +17,9 @@
             {% if perms.sales.view_sale %}
             <a href="{% url 'account_home' %}">Личный кабинет</a>
             {% endif %}
+            {% if user.is_staff %}
+            <a href="{% url 'admin:index' %}">Администрирование</a>
+            {% endif %}
             {% if user.is_authenticated %}
             <form action="{% url 'logout' %}" method="post">
                 {% csrf_token %}
