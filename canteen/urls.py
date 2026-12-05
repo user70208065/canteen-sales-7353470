@@ -17,6 +17,7 @@ urlpatterns = [
     path("account/start/", views.account_entry, name="account_entry"),
     path("account/", views.account_home, name="account_home"),
     path("account/profile/", views.account_profile, name="account_profile"),
+    path("account/stock/receive/", views.stock_receipt, name="stock_receipt"),
     path("sales/new/", views.sale_register, name="sale_register"),
     path("sales/<int:pk>/", views.sale_detail, name="sale_detail"),
 ]

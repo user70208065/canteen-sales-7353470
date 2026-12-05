@@ -5,6 +5,9 @@ from django.db import models
 from django.utils import timezone
 
 
+MAX_QUANTITY = 2_147_483_647
+
+
 class StaffProfile(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -76,6 +79,31 @@ class StockBalance(models.Model):
 
     def __str__(self):
         return f"{self.product} — {self.quantity}"
+
+
+class StockMovement(models.Model):
+    request_id = models.UUIDField(unique=True, editable=False)
+    product = models.ForeignKey(
+        Product, on_delete=models.PROTECT, related_name="stock_movements", verbose_name="позиция"
+    )
+    quantity = models.PositiveIntegerField("поступило порций")
+    received_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, verbose_name="ответственный"
+    )
+    created_at = models.DateTimeField("время", default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        verbose_name = "поступление"
+        verbose_name_plural = "поступления"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0), name="sales_movement_positive_quantity"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.product} +{self.quantity}"
 
 
 class SaleQuerySet(models.QuerySet):

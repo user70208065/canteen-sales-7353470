@@ -10,5 +10,8 @@
     {% if perms.sales.add_sale %}
     <a href="{% url 'sale_register' %}">Зарегистрировать продажу</a>
     {% endif %}
+    {% if perms.sales.add_stockmovement and perms.sales.view_stockmovement %}
+    <a href="{% url 'stock_receipt' %}">Учесть поступление</a>
+    {% endif %}
 </section>
 {% endblock %}

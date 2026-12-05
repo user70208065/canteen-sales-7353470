@@ -1,13 +1,15 @@
 from uuid import uuid4
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
 from .demo_data import DEMO_MENU
-from .forms import SaleRegistrationForm, StaffProfileForm
-from .models import Product, Sale, StaffProfile
-from .services import register_sale
+from .forms import SaleRegistrationForm, StaffProfileForm, StockReceiptForm
+from .models import Product, Sale, StaffProfile, StockMovement
+from .services import receive_stock, register_sale
 
 
 @require_safe
@@ -50,6 +52,35 @@ def account_profile(request):
         initial = {"display_name": profile.display_name} if profile else None
         form = StaffProfileForm(initial=initial)
     return render(request, "sales/account_profile.html", {"form": form})
+
+
+@require_http_methods(["GET", "POST"])
+@login_required
+@permission_required(("sales.add_stockmovement", "sales.view_stockmovement"), raise_exception=True)
+def stock_receipt(request):
+    if request.method == "POST":
+        form = StockReceiptForm(request.POST)
+        if form.is_valid():
+            try:
+                receive_stock(
+                    request_id=form.cleaned_data["request_id"],
+                    product_id=form.cleaned_data["product"].pk,
+                    quantity=form.cleaned_data["quantity"],
+                    employee=request.user,
+                )
+            except Product.DoesNotExist:
+                form.add_error("product", "Позиция меню больше недоступна.")
+            except ValidationError as error:
+                form.add_error(None, error)
+            else:
+                messages.success(request, "Поступление учтено.")
+                return redirect("stock_receipt")
+    else:
+        form = StockReceiptForm(initial={"request_id": uuid4()})
+    recent_receipts = StockMovement.objects.select_related("product", "received_by")[:20]
+    return render(
+        request, "sales/stock_receipt.html", {"form": form, "recent_receipts": recent_receipts}
+    )
 
 
 @require_http_methods(["GET", "POST"])

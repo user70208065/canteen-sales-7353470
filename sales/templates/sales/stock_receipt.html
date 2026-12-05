@@ -1,0 +1,30 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Поступления · Столовая ООО «А»{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Поступление порций</h1>
+    {% for message in messages %}
+    <p role="status">{{ message }}</p>
+    {% endfor %}
+    <form method="post" class="sale-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Учесть поступление</button>
+    </form>
+</section>
+<section class="hero">
+    <h2>Последние поступления</h2>
+    <ul>
+        {% for receipt in recent_receipts %}
+        <li>
+            {{ receipt.product.name }}, {{ receipt.quantity }} порций,
+            {{ receipt.created_at|date:"d.m.Y H:i" }}, {{ receipt.received_by.username }}
+        </li>
+        {% empty %}
+        <li>Поступлений пока нет.</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}
