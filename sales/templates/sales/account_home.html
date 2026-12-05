@@ -5,7 +5,8 @@
 {% block content %}
 <section class="hero">
     <h1>Личный кабинет</h1>
-    <p>Вы вошли как {{ user.get_short_name|default:user.username }}.</p>
+    <p>Вы вошли как {% if profile %}{{ profile.display_name }}{% else %}{{ user.get_short_name|default:user.username }}{% endif %}.</p>
+    <a href="{% url 'account_profile' %}">Изменить профиль</a>
     {% if perms.sales.add_sale %}
     <a href="{% url 'sale_register' %}">Зарегистрировать продажу</a>
     {% endif %}

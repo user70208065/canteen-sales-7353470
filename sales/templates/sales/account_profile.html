@@ -1,0 +1,16 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Профиль · Столовая ООО «А»{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Профиль сотрудника</h1>
+    <p>Это имя будет показано в вашем кабинете.</p>
+    <form method="post" class="sale-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Сохранить</button>
+    </form>
+    <a href="{% url 'account_home' %}">Вернуться в кабинет</a>
+</section>
+{% endblock %}

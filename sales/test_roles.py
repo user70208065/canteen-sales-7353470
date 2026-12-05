@@ -8,7 +8,7 @@ from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from .models import Sale
+from .models import Sale, StaffProfile
 from .roles import ADMIN, CASHIER, MANAGER, configure_role_groups
 
 
@@ -134,3 +134,22 @@ class AccountEntryTests(TestCase):
         self.client.force_login(manager)
         for sale in (own_sale, other_sale, legacy_sale):
             self.assertEqual(self.client.get(reverse("sale_detail", args=[sale.pk])).status_code, 200)
+
+    def test_employee_saves_only_own_profile_and_sees_it_in_the_workspace(self):
+        users = get_user_model().objects
+        cashier = users.create_user(username="profile-cashier")
+        cashier.groups.add(self.groups[CASHIER])
+        other = users.create_user(username="other")
+        StaffProfile.objects.create(user=other, display_name="Другой сотрудник")
+        self.client.force_login(cashier)
+
+        path = reverse("account_profile")
+        response = self.client.post(path, {"display_name": "  Кассир смены  ", "user": other.pk})
+        self.assertRedirects(response, reverse("account_home"))
+        self.assertContains(self.client.get(reverse("account_home")), "Кассир смены")
+        self.assertEqual(cashier.staff_profile.display_name, "Кассир смены")
+        self.assertEqual(other.staff_profile.display_name, "Другой сотрудник")
+
+        response = self.client.post(path, {"display_name": " "})
+        self.assertFormError(response.context["form"], "display_name", "Обязательное поле.")
+        self.assertEqual(StaffProfile.objects.get(user=cashier).display_name, "Кассир смены")

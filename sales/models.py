@@ -5,6 +5,23 @@ from django.db import models
 from django.utils import timezone
 
 
+class StaffProfile(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="staff_profile",
+        verbose_name="сотрудник",
+    )
+    display_name = models.CharField("имя для интерфейса", max_length=100)
+
+    class Meta:
+        verbose_name = "профиль сотрудника"
+        verbose_name_plural = "профили сотрудников"
+
+    def __str__(self):
+        return self.display_name
+
+
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
 

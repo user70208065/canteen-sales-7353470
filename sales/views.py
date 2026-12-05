@@ -5,8 +5,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
 from .demo_data import DEMO_MENU
-from .forms import SaleRegistrationForm
-from .models import Product, Sale
+from .forms import SaleRegistrationForm, StaffProfileForm
+from .models import Product, Sale, StaffProfile
 from .services import register_sale
 
 
@@ -29,7 +29,27 @@ def account_entry(request):
 @login_required
 @permission_required("sales.view_sale", raise_exception=True)
 def account_home(request):
-    return render(request, "sales/account_home.html")
+    profile = StaffProfile.objects.filter(user=request.user).first()
+    return render(request, "sales/account_home.html", {"profile": profile})
+
+
+@require_http_methods(["GET", "POST"])
+@login_required
+@permission_required("sales.view_sale", raise_exception=True)
+def account_profile(request):
+    if request.method == "POST":
+        form = StaffProfileForm(request.POST)
+        if form.is_valid():
+            StaffProfile.objects.update_or_create(
+                user=request.user,
+                defaults={"display_name": form.cleaned_data["display_name"]},
+            )
+            return redirect("account_home")
+    else:
+        profile = StaffProfile.objects.filter(user=request.user).first()
+        initial = {"display_name": profile.display_name} if profile else None
+        form = StaffProfileForm(initial=initial)
+    return render(request, "sales/account_profile.html", {"form": form})
 
 
 @require_http_methods(["GET", "POST"])
