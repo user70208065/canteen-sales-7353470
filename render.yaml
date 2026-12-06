@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: canteen-sales-7353470
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python manage.py setup_roles && python -m canteen.serve
+    healthCheckPath: /
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: CANTEEN_BIND
+        value: "0.0.0.0"
+      - key: CANTEEN_EDGE_HTTPS
+        value: "1"
+      - key: CANTEEN_DOCUMENT_STORAGE
+        value: database
+      - key: DATABASE_URL
+        fromDatabase:
+          name: canteen-sales-7353470-db
+          property: connectionString
+
+databases:
+  - name: canteen-sales-7353470-db
+    databaseName: canteen_sales
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "16"
+    ipAllowList: []

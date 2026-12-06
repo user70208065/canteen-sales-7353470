@@ -100,3 +100,29 @@ class DocumentUploadTests(TestCase):
         self.assertContains(self.client.get(url), other.title)
         self.client.force_login(self.cashier)
         self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_stores_new_documents_in_database_and_checks_download_rights(self):
+        with TemporaryDirectory(dir=settings.BASE_DIR) as media:
+            with self.settings(MEDIA_ROOT=media, DOCUMENT_STORAGE_IN_DATABASE=True):
+                self.client.force_login(self.manager)
+                upload_url = reverse("document_upload")
+                file = SimpleUploadedFile("example.txt", "Учебный файл".encode())
+                response = self.client.post(upload_url, {"title": "Источник", "file": file})
+                self.assertRedirects(response, upload_url)
+                document = Document.objects.get()
+                self.assertFalse(document.file)
+                self.assertEqual(bytes(document.content), "Учебный файл".encode())
+                path = reverse("document_download", args=[document.pk])
+                self.assertContains(self.client.get(upload_url), path)
+                response = self.client.get(path)
+                self.assertEqual(response["Cache-Control"], "private, no-store")
+                self.assertEqual(b"".join(response.streaming_content), "Учебный файл".encode())
+                self.client.force_login(self.other)
+                self.assertEqual(self.client.get(path).status_code, 404)
+
+    def test_upload_requires_a_file_when_database_storage_is_enabled(self):
+        with self.settings(DOCUMENT_STORAGE_IN_DATABASE=True):
+            self.client.force_login(self.manager)
+            response = self.client.post(reverse("document_upload"), {"title": "Без файла"})
+            self.assertIn("file", response.context["form"].errors)
+        self.assertFalse(Document.objects.exists())

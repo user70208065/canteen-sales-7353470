@@ -17,6 +17,10 @@ def comma_separated_env(name, default=""):
 ALLOWED_HOSTS = comma_separated_env("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost,[::1]")
 CSRF_TRUSTED_ORIGINS = comma_separated_env("DJANGO_CSRF_TRUSTED_ORIGINS")
 
+render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if render_host and render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_host)
+
 SECURE_SSL_REDIRECT = not DEBUG
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
@@ -65,7 +69,22 @@ TEMPLATES = [
     },
 ]
 
-if "POSTGRES_DB" in os.environ:
+if database_url := os.environ.get("DATABASE_URL"):
+    from psycopg.conninfo import conninfo_to_dict
+
+    connection = conninfo_to_dict(database_url)
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": connection.pop("dbname"),
+            "USER": connection.pop("user"),
+            "PASSWORD": connection.pop("password"),
+            "HOST": connection.pop("host"),
+            "PORT": connection.pop("port", "5432"),
+            "OPTIONS": connection,
+        },
+    }
+elif "POSTGRES_DB" in os.environ:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -96,6 +115,7 @@ if not DEBUG:
         "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
     }
 MEDIA_ROOT = BASE_DIR / "media"
+DOCUMENT_STORAGE_IN_DATABASE = os.environ.get("CANTEEN_DOCUMENT_STORAGE") == "database"
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "account_entry"

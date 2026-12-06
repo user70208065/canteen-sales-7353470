@@ -1,6 +1,8 @@
+from io import BytesIO
 from pathlib import PurePath
 
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
@@ -20,7 +22,7 @@ MAX_FILE_SIZE = 2 * 1024 * 1024
 @permission_required("sales.view_document", raise_exception=True)
 def document_list(request):
     query = request.GET.get("q", "").strip()[:150]
-    documents = Document.objects.visible_to(request.user).select_related("owner")
+    documents = Document.objects.visible_to(request.user).defer("content").select_related("owner")
     if query:
         documents = documents.filter(Q(title__icontains=query) | Q(original_name__icontains=query))
     page = Paginator(documents, 25).get_page(request.GET.get("page"))
@@ -28,6 +30,8 @@ def document_list(request):
 
 
 class DocumentUploadForm(forms.ModelForm):
+    file = forms.FileField(label="Файл")
+
     class Meta:
         model = Document
         fields = ["title", "file"]
@@ -69,15 +73,20 @@ def document_upload(request):
         document.owner = request.user
         document.original_name = uploaded.name
         document.size_bytes = uploaded.size
-        document.file.save(uploaded.name, uploaded, save=False)
-        try:
+        if settings.DOCUMENT_STORAGE_IN_DATABASE:
+            document.file = ""
+            document.content = uploaded.read()
             document.save()
-        except Exception:
-            document.file.delete(save=False)
-            raise
+        else:
+            document.file.save(uploaded.name, uploaded, save=False)
+            try:
+                document.save()
+            except Exception:
+                document.file.delete(save=False)
+                raise
         messages.success(request, "Документ сохранён.")
         return redirect("document_upload")
-    recent = Document.objects.visible_to(request.user)[:5]
+    recent = Document.objects.visible_to(request.user).defer("content")[:5]
     return render(request, "sales/document_upload.html", {"form": form, "recent_documents": recent})
 
 
@@ -86,10 +95,15 @@ def document_upload(request):
 @permission_required("sales.view_document", raise_exception=True)
 def document_download(request, pk):
     document = get_object_or_404(Document.objects.visible_to(request.user), pk=pk)
-    try:
-        data = document.file.open("rb")
-    except FileNotFoundError as error:
-        raise Http404("Файл отсутствует.") from error
+    if document.content is not None:
+        data = BytesIO(document.content)
+    elif document.file:
+        try:
+            data = document.file.open("rb")
+        except FileNotFoundError as error:
+            raise Http404("Файл отсутствует.") from error
+    else:
+        raise Http404("Файл отсутствует.")
     response = FileResponse(
         data, as_attachment=True, filename=document.original_name,
         content_type="application/octet-stream",

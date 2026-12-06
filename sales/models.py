@@ -43,7 +43,8 @@ class DocumentQuerySet(models.QuerySet):
 
 class Document(models.Model):
     title = models.CharField("название", max_length=150)
-    file = models.FileField("файл", upload_to=document_storage_path)
+    file = models.FileField("файл", upload_to=document_storage_path, blank=True)
+    content = models.BinaryField("содержимое", null=True)
     original_name = models.CharField("имя файла", max_length=255)
     size_bytes = models.PositiveIntegerField("размер")
     owner = models.ForeignKey(

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 3aDWWcdaaDQls5w5P8ZbxRYL9hhCKS41hfcW2ajh8mbKTqlNaEBabEGhWWByna5
+\restrict Ouah0CfYAmXSVAoBB6oqhRpFSQHud9bgUqbR4Xelb1GgIJkGW7YrinNETimfS5Y
 
 -- Dumped from database version 16.10
 -- Dumped by pg_dump version 16.10
@@ -17,20 +17,6 @@ SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
-
---
--- Name: public; Type: SCHEMA; Schema: -; Owner: -
---
-
-CREATE SCHEMA IF NOT EXISTS public;
-
-
---
--- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON SCHEMA public IS 'standard public schema';
-
 
 SET default_tablespace = '';
 
@@ -338,6 +324,7 @@ CREATE TABLE public.sales_document (
     size_bytes integer NOT NULL,
     created_at timestamp with time zone NOT NULL,
     owner_id integer NOT NULL,
+    content bytea,
     CONSTRAINT sales_document_size_bytes_check CHECK ((size_bytes >= 0))
 );
 
@@ -1156,4 +1143,4 @@ ALTER TABLE ONLY public.sales_stockmovement
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 3aDWWcdaaDQls5w5P8ZbxRYL9hhCKS41hfcW2ajh8mbKTqlNaEBabEGhWWByna5
+\unrestrict Ouah0CfYAmXSVAoBB6oqhRpFSQHud9bgUqbR4Xelb1GgIJkGW7YrinNETimfS5Y
