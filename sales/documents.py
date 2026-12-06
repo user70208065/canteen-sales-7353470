@@ -1,0 +1,65 @@
+from pathlib import PurePath
+
+from django import forms
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_http_methods
+
+from .models import Document
+
+
+MAX_FILE_SIZE = 2 * 1024 * 1024
+
+
+class DocumentUploadForm(forms.ModelForm):
+    class Meta:
+        model = Document
+        fields = ["title", "file"]
+
+    def clean_file(self):
+        uploaded = self.cleaned_data["file"]
+        if not 0 < uploaded.size <= MAX_FILE_SIZE:
+            raise forms.ValidationError("Выберите файл размером до 2 МБ.")
+        extension = PurePath(uploaded.name).suffix.lower()
+        if extension == ".pdf":
+            valid = uploaded.read(5) == b"%PDF-"
+        elif extension == ".txt":
+            data = uploaded.read()
+            try:
+                data.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                valid = False
+            else:
+                valid = b"\x00" not in data
+        else:
+            valid = False
+        uploaded.seek(0)
+        if not valid:
+            raise forms.ValidationError("Загрузите PDF или текстовый файл в UTF-8.")
+        return uploaded
+
+
+@require_http_methods(["GET", "POST"])
+@login_required
+@permission_required("sales.add_document", raise_exception=True)
+def document_upload(request):
+    form = DocumentUploadForm(
+        request.POST if request.method == "POST" else None,
+        request.FILES if request.method == "POST" else None,
+    )
+    if request.method == "POST" and form.is_valid():
+        document = form.save(commit=False)
+        uploaded = form.cleaned_data["file"]
+        document.owner = request.user
+        document.original_name = uploaded.name
+        document.size_bytes = uploaded.size
+        document.file.save(uploaded.name, uploaded, save=False)
+        try:
+            document.save()
+        except Exception:
+            document.file.delete(save=False)
+            raise
+        messages.success(request, "Документ сохранён.")
+        return redirect("document_upload")
+    return render(request, "sales/document_upload.html", {"form": form})

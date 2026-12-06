@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from sales import feedback, views
+from sales import documents, feedback, views
 
 
 urlpatterns = [
@@ -19,6 +19,7 @@ urlpatterns = [
     path("account/start/", views.account_entry, name="account_entry"),
     path("account/", views.account_home, name="account_home"),
     path("account/profile/", views.account_profile, name="account_profile"),
+    path("account/documents/upload/", documents.document_upload, name="document_upload"),
     path("account/stock/receive/", views.stock_receipt, name="stock_receipt"),
     path("sales/new/", views.sale_register, name="sale_register"),
     path("sales/<int:pk>/", views.sale_detail, name="sale_detail"),

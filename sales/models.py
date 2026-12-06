@@ -1,4 +1,6 @@
 from decimal import Decimal
+from pathlib import PurePath
+from uuid import uuid4
 
 from django.conf import settings
 from django.db import models
@@ -22,6 +24,29 @@ class CanteenSettings(models.Model):
 
     def __str__(self):
         return self.name
+
+
+def document_storage_path(instance, filename):
+    return f"documents/{uuid4().hex}{PurePath(filename).suffix.lower()}"
+
+
+class Document(models.Model):
+    title = models.CharField("название", max_length=150)
+    file = models.FileField("файл", upload_to=document_storage_path)
+    original_name = models.CharField("имя файла", max_length=255)
+    size_bytes = models.PositiveIntegerField("размер")
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, verbose_name="загрузил"
+    )
+    created_at = models.DateTimeField("загружено", auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        verbose_name = "документ"
+        verbose_name_plural = "документы"
+
+    def __str__(self):
+        return self.title
 
 
 class StaffProfile(models.Model):
