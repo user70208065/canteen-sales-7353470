@@ -54,3 +54,10 @@ class PublicInformationTests(TestCase):
         response = self.client.get(path)
         self.assertContains(response, 'href="mailto:canteen@example.com"')
         self.assertContains(response, f'href="{reverse("feedback")}"')
+
+    def test_faq_answers_visitor_questions_and_links_to_feedback(self):
+        page = self.client.get(reverse("faq"))
+        self.assertContains(page, "действовавшая при продаже")
+        self.assertContains(page, "<details>", count=4)
+        self.assertContains(page, f'href="{reverse("feedback")}"')
+        self.assertContains(self.client.get(reverse("about")), f'href="{reverse("faq")}"')

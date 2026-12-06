@@ -1,0 +1,27 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Частые вопросы · {{ canteen_settings.name }}{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <h1>Частые вопросы</h1>
+</section>
+<section class="menu entry-form faq-list" aria-label="Вопросы о меню и обслуживании">
+    <details>
+        <summary>Как узнать, есть ли блюдо в наличии?</summary>
+        <p>Откройте блюдо в <a href="{% url 'home' %}">меню</a>. В карточке указано, остались ли порции.</p>
+    </details>
+    <details>
+        <summary>Можно ли оформить заказ на сайте?</summary>
+        <p>На сайте можно проверить меню, цену и наличие. Продажу оформляет кассир при обслуживании.</p>
+    </details>
+    <details>
+        <summary>Почему сумма в старом чеке отличается от текущей цены?</summary>
+        <p>В чеке сохранена цена, действовавшая при продаже. Обновление каталога меняет только цены последующих продаж.</p>
+    </details>
+    <details>
+        <summary>Куда сообщить об ошибке в расписании или меню?</summary>
+        <p><a href="{% url 'feedback' %}">Оставьте обращение</a> и укажите блюдо или страницу с ошибкой. Добавьте почту, если нужен ответ.</p>
+    </details>
+</section>
+{% endblock %}

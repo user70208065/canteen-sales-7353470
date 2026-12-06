@@ -13,6 +13,7 @@ urlpatterns = [
     path("hours/", TemplateView.as_view(template_name="sales/hours.html"), name="working_hours"),
     path("help/", TemplateView.as_view(template_name="sales/help.html"), name="help"),
     path("contacts/", TemplateView.as_view(template_name="sales/contacts.html"), name="contacts"),
+    path("faq/", TemplateView.as_view(template_name="sales/faq.html"), name="faq"),
     path("menu/categories/", views.menu_categories, name="menu_categories"),
     path("menu/categories/<int:pk>/", views.menu_category, name="menu_category"),
     path("menu/dishes/<int:pk>/", views.menu_product, name="menu_product"),
