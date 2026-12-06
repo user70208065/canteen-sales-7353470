@@ -3,7 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 from django.views.generic import TemplateView
 
-from sales import documents, feedback, reporting, views
+from sales import documents, exports, feedback, reporting, views
 
 
 urlpatterns = [
@@ -31,6 +31,7 @@ urlpatterns = [
     path("account/profile/", views.account_profile, name="account_profile"),
     path("account/sales/", reporting.sale_history, name="sale_history"),
     path("account/sales/report/", reporting.sale_report, name="sale_report"),
+    path("account/sales/report/xlsx/", exports.sale_report_xlsx, name="sale_report_xlsx"),
     path("account/documents/upload/", documents.document_upload, name="document_upload"),
     path("account/documents/<int:pk>/download/", documents.document_download, name="document_download"),
     path("account/stock/", views.account_stock, name="account_stock"),

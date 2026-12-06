@@ -1,10 +1,12 @@
 from datetime import datetime
 from decimal import Decimal
+from io import BytesIO
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from openpyxl import load_workbook
 
 from .models import Category, Product, Sale, SaleLine
 from .roles import CASHIER, MANAGER, configure_role_groups
@@ -92,3 +94,29 @@ class ReportingTests(TestCase):
             {"name": "Супы", "quantity": 1, "revenue": Decimal("60.00")},
         ])
         self.assertEqual(summary["revenue"], Decimal("219.50"))
+
+    def test_xlsx_download_keeps_dates_and_totals_and_writes_titles_as_text(self):
+        category = Category.objects.create(name="Напитки")
+        product = Product.objects.create(category=category, name="=1+1", price="12.50")
+        SaleLine.objects.create(sale=self.own, product=product, quantity=2, unit_price="12.50")
+        SaleLine.objects.create(sale=self.other, product=product, quantity=2, unit_price="12.50")
+        path = reverse("sale_report_xlsx")
+        self.assertEqual(self.client.get(path).status_code, 302)
+        self.client.force_login(self.cashier)
+        query = {"start": "2026-12-06", "end": "2026-12-06"}
+        response = self.client.get(path, query)
+        self.assertEqual(response["Content-Disposition"], 'attachment; filename="sales-report.xlsx"')
+        workbook = load_workbook(BytesIO(response.content), read_only=True)
+        try:
+            self.assertEqual(workbook["Сводка"]["B2"].value.date().isoformat(), query["start"])
+            self.assertEqual(workbook["Сводка"]["B6"].value, 25)
+            sheet = workbook["По блюдам"]
+            self.assertEqual(sheet["B2"].value, "=1+1")
+            self.assertEqual(sheet["B2"].data_type, "s")
+            self.assertEqual(sheet["D2"].value, 25)
+        finally:
+            workbook.close()
+        invalid = self.client.get(path, {"start": "2026-12-07", "end": "2026-12-06"})
+        self.assertEqual(invalid.status_code, 400)
+        response = self.client.get(reverse("sale_report"), {"start": "", "end": ""})
+        self.assertContains(response, f"{path}?start=&amp;end=")

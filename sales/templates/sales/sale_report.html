@@ -10,6 +10,7 @@
 <section class="menu" aria-label="Период и общие итоги">
     {% include "sales/period_filter.html" %}
     {% if summary %}
+    <p class="entry-form"><a href="{% url 'sale_report_xlsx' %}?{{ export_query }}">Скачать XLSX</a></p>
     <dl class="entry-form">
         <dt>Чеков</dt><dd>{{ summary.sale_count }}</dd>
         <dt>Порций</dt><dd>{{ summary.quantity }}</dd>

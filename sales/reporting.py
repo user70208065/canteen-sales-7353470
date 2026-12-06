@@ -41,7 +41,7 @@ def sales_for_period(user, period):
 
 
 def period_query(period):
-    return urlencode({name: value.isoformat() for name, value in period.items() if value})
+    return urlencode({name: value.isoformat() if value else "" for name, value in period.items()})
 
 
 def report_period_form(query):
@@ -88,10 +88,12 @@ def sales_summary(user, period):
 @permission_required("sales.view_sale", raise_exception=True)
 def sale_report(request):
     form = report_period_form(request.GET)
-    summary = sales_summary(request.user, form.cleaned_data) if form.is_valid() else None
-    return render(
-        request, "sales/sale_report.html", {"form": form, "summary": summary}
-    )
+    valid = form.is_valid()
+    summary = sales_summary(request.user, form.cleaned_data) if valid else None
+    query = period_query(form.cleaned_data) if valid else ""
+    return render(request, "sales/sale_report.html", {
+        "form": form, "summary": summary, "export_query": query,
+    })
 
 
 @require_safe
