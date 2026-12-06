@@ -3,11 +3,12 @@ from uuid import uuid4
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ValidationError
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
 from .forms import SaleRegistrationForm, StaffProfileForm, StockReceiptForm
-from .models import Product, Sale, StaffProfile, StockMovement
+from .models import Category, Product, Sale, StaffProfile, StockMovement
 from .services import receive_stock, register_sale
 
 
@@ -15,6 +16,23 @@ from .services import receive_stock, register_sale
 def home(request):
     items = Product.objects.filter(is_active=True).select_related("category")
     return render(request, "sales/home.html", {"menu_items": items})
+
+
+@require_safe
+def menu_categories(request):
+    categories = Category.objects.annotate(
+        active_items=Count("products", filter=Q(products__is_active=True))
+    )
+    return render(request, "sales/menu_categories.html", {"categories": categories})
+
+
+@require_safe
+def menu_category(request, pk):
+    category = get_object_or_404(Category, pk=pk)
+    items = category.products.filter(is_active=True).select_related("category")
+    return render(
+        request, "sales/menu_category.html", {"selected_category": category, "menu_items": items}
+    )
 
 
 @require_safe

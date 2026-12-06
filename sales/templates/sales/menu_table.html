@@ -1,0 +1,23 @@
+<table aria-labelledby="menu-title">
+    <thead>
+        <tr>
+            <th scope="col">Блюдо</th>
+            <th scope="col" class="price">Цена</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in menu_items %}
+        <tr>
+            <th scope="row">
+                <span class="dish">{{ item.name }}</span>
+                <span class="category">{{ item.category }}</span>
+            </th>
+            <td class="price">{{ item.price|floatformat:"-2" }}&nbsp;₽</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="2">В меню пока нет доступных позиций.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

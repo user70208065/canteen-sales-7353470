@@ -8,6 +8,8 @@ from sales import documents, feedback, views
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", views.home, name="home"),
+    path("menu/categories/", views.menu_categories, name="menu_categories"),
+    path("menu/categories/<int:pk>/", views.menu_category, name="menu_category"),
     path("feedback/", feedback.feedback_create, name="feedback"),
     path("feedback/received/", feedback.feedback_received, name="feedback_received"),
     path(

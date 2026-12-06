@@ -39,6 +39,26 @@ class HomePageTests(TestCase):
         self.assertContains(self.client.get(reverse("home")), "В меню пока нет доступных позиций.")
 
 
+class PublicCategoryTests(TestCase):
+    def test_visitor_can_select_a_category_and_only_see_its_active_dishes(self):
+        drinks = Category.objects.create(name="Напитки")
+        snacks = Category.objects.create(name="Закуски")
+        Product.objects.create(category=drinks, name="Морс", price=50)
+        Product.objects.create(category=drinks, name="Скрытый напиток", price=40, is_active=False)
+        Product.objects.create(category=snacks, name="Скрытая закуска", price=60, is_active=False)
+
+        drinks_path = reverse("menu_category", args=[drinks.pk])
+        categories = self.client.get(reverse("menu_categories"))
+        self.assertContains(categories, drinks_path)
+        self.assertContains(categories, "Позиций доступно: 1")
+        response = self.client.get(drinks_path)
+        self.assertContains(response, "Морс")
+        self.assertNotContains(response, "Скрытый напиток")
+        empty = self.client.get(reverse("menu_category", args=[snacks.pk]))
+        self.assertContains(empty, "В меню пока нет доступных позиций.")
+        self.assertEqual(self.client.get(reverse("menu_category", args=[0])).status_code, 404)
+
+
 class SalesSchemaTests(TestCase):
     @classmethod
     def setUpTestData(cls):

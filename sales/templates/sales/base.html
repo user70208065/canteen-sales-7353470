@@ -11,6 +11,7 @@
     <main class="layout">
         <nav class="site-nav" aria-label="Навигация">
             <a href="{% url 'home' %}">Учебное меню</a>
+            <a href="{% url 'menu_categories' %}">Категории блюд</a>
             <a href="{% url 'feedback' %}">Обратная связь</a>
             {% if perms.sales.add_sale and perms.sales.view_sale %}
             <a href="{% url 'sale_register' %}">Регистрация продажи</a>
