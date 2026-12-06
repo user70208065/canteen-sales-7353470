@@ -14,6 +14,7 @@ ROLE_PERMISSIONS = {
     ADMIN: CATALOG_READ | TEAM_SALES_READ | STOCK_RECEIPT | {
         "add_category", "change_category", "add_product", "change_product", "view_stockbalance",
         "view_feedback", "change_feedback",
+        "add_canteensettings", "change_canteensettings", "view_canteensettings",
     },
     MANAGER: CATALOG_READ | TEAM_SALES_READ | STOCK_RECEIPT,
     CASHIER: CATALOG_READ | SALES_READ | {"add_sale"},

@@ -8,6 +8,22 @@ from django.utils import timezone
 MAX_QUANTITY = 2_147_483_647
 
 
+class CanteenSettings(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    name = models.CharField("название столовой", max_length=120, default="Столовая ООО «А»")
+    author_name = models.CharField("ФИО автора", max_length=150, blank=True)
+
+    class Meta:
+        verbose_name = "настройки столовой"
+        verbose_name_plural = "настройки столовой"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(id=1), name="sales_one_canteen_settings")
+        ]
+
+    def __str__(self):
+        return self.name
+
+
 class StaffProfile(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, Feedback, Product, StockBalance, StockMovement
+from .models import CanteenSettings, Category, Feedback, Product, StockBalance, StockMovement
 
 
 admin.site.site_header = "Администрирование столовой"
@@ -65,6 +65,17 @@ class FeedbackAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(CanteenSettings)
+class CanteenSettingsAdmin(admin.ModelAdmin):
+    fields = ("name", "author_name")
+
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and not CanteenSettings.objects.exists()
 
     def has_delete_permission(self, request, obj=None):
         return False

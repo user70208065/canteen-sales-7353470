@@ -7,14 +7,14 @@ from django.contrib.auth.models import Permission
 from django.core.management import call_command
 
 from django.db import IntegrityError, transaction
-from django.test import SimpleTestCase, TestCase
+from django.test import TestCase
 from django.urls import reverse
 
 from sales.models import Category, Product, Sale, SaleLine, StockBalance, StockMovement
 from sales.services import register_sale
 
 
-class HomePageTests(SimpleTestCase):
+class HomePageTests(TestCase):
     def test_home_page_shows_demo_menu(self):
         response = self.client.get(reverse("home"))
 
