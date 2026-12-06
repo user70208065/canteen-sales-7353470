@@ -1,0 +1,48 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Документы · {{ canteen_settings.name }}{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <h1>Документы</h1>
+    {% if perms.sales.add_document %}<a href="{% url 'document_upload' %}">Загрузить документ</a>{% endif %}
+</section>
+<section class="menu" aria-label="Доступные документы">
+    <form class="entry-form" method="get">
+        <label for="document-search">Название или имя файла</label>
+        <input id="document-search" name="q" type="search" maxlength="150" value="{{ query }}">
+        <button class="primary-button" type="submit">Найти</button>
+    </form>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Список документов">
+        <table>
+            <thead><tr>
+                <th scope="col">Документ</th><th scope="col">Загружен</th>
+                {% if perms.sales.view_all_documents %}<th scope="col">Сотрудник</th>{% endif %}
+                <th scope="col" class="price">Размер</th>
+            </tr></thead>
+            <tbody>
+                {% for document in page %}
+                <tr>
+                    <th scope="row">
+                        <a href="{% url 'document_download' document.pk %}">{{ document.title }}</a>
+                        <span class="category">{{ document.original_name }}</span>
+                    </th>
+                    <td>{{ document.created_at|date:"d.m.Y H:i" }}</td>
+                    {% if perms.sales.view_all_documents %}<td>{{ document.owner.username }}</td>{% endif %}
+                    <td class="price">{{ document.size_bytes|filesizeformat }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="{% if perms.sales.view_all_documents %}4{% else %}3{% endif %}">Доступных документов по этому запросу нет.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if page.has_other_pages %}
+    <nav class="entry-form" aria-label="Страницы документов">
+        {% if page.has_previous %}<a href="?q={{ query|urlencode }}&amp;page={{ page.previous_page_number }}">Назад</a>{% endif %}
+        <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?q={{ query|urlencode }}&amp;page={{ page.next_page_number }}">Далее</a>{% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

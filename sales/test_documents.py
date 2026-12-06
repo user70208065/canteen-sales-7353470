@@ -79,3 +79,24 @@ class DocumentUploadTests(TestCase):
                 self.assertEqual(self.client.get(path).status_code, 404)
                 self.client.force_login(self.cashier)
                 self.assertEqual(self.client.get(path).status_code, 403)
+
+    def test_document_list_filters_search_and_limits_visible_results_by_role(self):
+        own = Document.objects.create(
+            owner=self.manager, title="Сводка продаж", file="documents/own.txt",
+            original_name="list.txt", size_bytes=10,
+        )
+        other = Document.objects.create(
+            owner=self.other, title="Чужая ведомость", file="documents/other.txt",
+            original_name="other.txt", size_bytes=5,
+        )
+        url = reverse("document_list")
+        self.client.force_login(self.manager)
+        response = self.client.get(url, {"q": "list.txt"})
+        self.assertContains(response, reverse("document_download", args=[own.pk]))
+        self.assertNotContains(response, other.title)
+        response = self.client.get(url, {"q": "other.txt"})
+        self.assertContains(response, "Доступных документов по этому запросу нет.")
+        self.client.force_login(self.administrator)
+        self.assertContains(self.client.get(url), other.title)
+        self.client.force_login(self.cashier)
+        self.assertEqual(self.client.get(url).status_code, 403)

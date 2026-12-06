@@ -26,11 +26,15 @@
         {% endif %}
     </div>
     {% endif %}
-    {% if perms.sales.add_document %}
+    {% if perms.sales.view_document or perms.sales.add_document %}
     <div class="menu entry-form">
         <h2>Документы</h2>
-        <p>Храните учебные ведомости с доступом по ролям.</p>
+        {% if perms.sales.view_document %}
+        <p><a href="{% url 'document_list' %}">Открыть документы</a></p>
+        {% endif %}
+        {% if perms.sales.add_document %}
         <a href="{% url 'document_upload' %}">Загрузить документ</a>
+        {% endif %}
     </div>
     {% endif %}
     {% if pending_feedback is not None %}

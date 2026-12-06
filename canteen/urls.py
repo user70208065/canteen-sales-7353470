@@ -33,6 +33,7 @@ urlpatterns = [
     path("account/sales/report/", reporting.sale_report, name="sale_report"),
     path("account/sales/report/xlsx/", exports.sale_report_export, {"file_type": "xlsx"}, name="sale_report_xlsx"),
     path("account/sales/report/docx/", exports.sale_report_export, {"file_type": "docx"}, name="sale_report_docx"),
+    path("account/documents/", documents.document_list, name="document_list"),
     path("account/documents/upload/", documents.document_upload, name="document_upload"),
     path("account/documents/<int:pk>/download/", documents.document_download, name="document_download"),
     path("account/stock/", views.account_stock, name="account_stock"),

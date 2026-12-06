@@ -12,6 +12,7 @@
         {{ form.as_p }}
         <button type="submit">Сохранить</button>
     </form>
+    {% if perms.sales.view_document %}<a href="{% url 'document_list' %}">Все документы</a>{% endif %}
     <a href="{% url 'account_home' %}">Вернуться в кабинет</a>
 </section>
 {% if recent_documents %}

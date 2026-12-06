@@ -23,6 +23,7 @@ LABELS = {
     "sale_history": "История продаж",
     "sale_report": "Отчёт о продажах",
     "document_upload": "Загрузка документа",
+    "document_list": "Документы",
     "stock_receipt": "Поступление порций",
     "account_stock": "Остатки",
     "sale_register": "Регистрация продажи",
@@ -35,7 +36,8 @@ PARENT_SECTIONS = {
     "account_profile": "account_home",
     "sale_history": "account_home",
     "sale_report": "sale_history",
-    "document_upload": "account_home",
+    "document_upload": "document_list",
+    "document_list": "account_home",
     "stock_receipt": "account_home",
     "account_stock": "account_home",
     "sale_register": "account_home",
@@ -56,9 +58,12 @@ def breadcrumbs(context):
         return {"crumbs": []}
 
     crumbs = [page_link("home")] if route != "home" else []
+    parents = []
     parent = PARENT_SECTIONS.get(route)
-    if parent:
-        crumbs.append(page_link(parent))
+    while parent:
+        parents.append(page_link(parent))
+        parent = PARENT_SECTIONS.get(parent)
+    crumbs.extend(reversed(parents))
     current = LABELS[route]
     if route == "menu_category":
         current = context["selected_category"].name

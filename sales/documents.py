@@ -3,6 +3,8 @@ from pathlib import PurePath
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
@@ -11,6 +13,18 @@ from .models import Document
 
 
 MAX_FILE_SIZE = 2 * 1024 * 1024
+
+
+@require_safe
+@login_required
+@permission_required("sales.view_document", raise_exception=True)
+def document_list(request):
+    query = request.GET.get("q", "").strip()[:150]
+    documents = Document.objects.visible_to(request.user).select_related("owner")
+    if query:
+        documents = documents.filter(Q(title__icontains=query) | Q(original_name__icontains=query))
+    page = Paginator(documents, 25).get_page(request.GET.get("page"))
+    return render(request, "sales/document_list.html", {"page": page, "query": query})
 
 
 class DocumentUploadForm(forms.ModelForm):
