@@ -38,3 +38,9 @@ class PublicInformationTests(TestCase):
         CanteenSettings.objects.create(working_hours="По будням с 09:00 до 16:00")
         self.assertContains(self.client.get(path), "По будням с 09:00 до 16:00")
         self.assertNotContains(self.client.get(path), "График пока не опубликован.")
+
+    def test_public_help_explains_sale_price_and_links_to_public_menu_and_sign_in(self):
+        response = self.client.get(reverse("help"))
+        self.assertContains(response, "сумму ранее оформленного чека")
+        self.assertContains(response, f'href="{reverse("menu_categories")}"')
+        self.assertContains(response, f'href="{reverse("login")}"')
