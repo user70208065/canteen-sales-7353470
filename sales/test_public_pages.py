@@ -23,3 +23,11 @@ class ProductPageTests(TestCase):
         product.is_active = False
         product.save(update_fields=["is_active"])
         self.assertEqual(self.client.get(path).status_code, 404)
+
+
+class PublicInformationTests(TestCase):
+    def test_about_page_is_public_and_links_to_menu_and_feedback(self):
+        response = self.client.get(reverse("about"))
+        self.assertContains(response, "учёта реализации продуктов питания")
+        self.assertContains(response, f'href="{reverse("home")}"')
+        self.assertContains(response, f'href="{reverse("feedback")}"')
