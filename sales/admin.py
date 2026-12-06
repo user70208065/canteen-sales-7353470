@@ -72,7 +72,7 @@ class FeedbackAdmin(admin.ModelAdmin):
 
 @admin.register(CanteenSettings)
 class CanteenSettingsAdmin(admin.ModelAdmin):
-    fields = ("name", "author_name")
+    fields = ("name", "author_name", "working_hours")
 
     def has_add_permission(self, request):
         return super().has_add_permission(request) and not CanteenSettings.objects.exists()

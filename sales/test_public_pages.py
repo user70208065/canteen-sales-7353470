@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Category, Product, StockBalance
+from .models import CanteenSettings, Category, Product, StockBalance
 
 
 class ProductPageTests(TestCase):
@@ -31,3 +31,10 @@ class PublicInformationTests(TestCase):
         self.assertContains(response, "учёта реализации продуктов питания")
         self.assertContains(response, f'href="{reverse("home")}"')
         self.assertContains(response, f'href="{reverse("feedback")}"')
+
+    def test_opening_hours_use_settings_and_have_an_empty_state(self):
+        path = reverse("working_hours")
+        self.assertContains(self.client.get(path), "График пока не опубликован.")
+        CanteenSettings.objects.create(working_hours="По будням с 09:00 до 16:00")
+        self.assertContains(self.client.get(path), "По будням с 09:00 до 16:00")
+        self.assertNotContains(self.client.get(path), "График пока не опубликован.")

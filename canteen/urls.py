@@ -10,6 +10,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", views.home, name="home"),
     path("about/", TemplateView.as_view(template_name="sales/about.html"), name="about"),
+    path("hours/", TemplateView.as_view(template_name="sales/hours.html"), name="working_hours"),
     path("menu/categories/", views.menu_categories, name="menu_categories"),
     path("menu/categories/<int:pk>/", views.menu_category, name="menu_category"),
     path("menu/dishes/<int:pk>/", views.menu_product, name="menu_product"),

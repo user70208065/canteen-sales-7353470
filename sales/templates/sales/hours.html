@@ -1,0 +1,18 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Режим работы · {{ canteen_settings.name }}{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <h1>Режим работы</h1>
+</section>
+<section class="menu entry-form" aria-label="Часы обслуживания">
+    {% if canteen_settings.working_hours %}
+    <p>{{ canteen_settings.working_hours }}</p>
+    <p class="category">График указан для учебного сценария.</p>
+    {% else %}
+    <p>График пока не опубликован.</p>
+    {% endif %}
+    <a href="{% url 'feedback' %}">Задать вопрос о графике</a>
+</section>
+{% endblock %}

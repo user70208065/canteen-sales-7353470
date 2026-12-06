@@ -14,6 +14,7 @@ class CanteenSettings(models.Model):
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
     name = models.CharField("название столовой", max_length=120, default="Столовая ООО «А»")
     author_name = models.CharField("ФИО автора", max_length=150, blank=True)
+    working_hours = models.CharField("режим работы", max_length=200, blank=True)
 
     class Meta:
         verbose_name = "настройки столовой"
