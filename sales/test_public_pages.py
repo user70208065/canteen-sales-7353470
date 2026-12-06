@@ -1,0 +1,25 @@
+from decimal import Decimal
+
+from django.test import TestCase
+from django.urls import reverse
+
+from .models import Category, Product, StockBalance
+
+
+class ProductPageTests(TestCase):
+    def test_guest_sees_product_price_category_and_actual_availability(self):
+        category = Category.objects.create(name="Супы")
+        product = Product.objects.create(category=category, name="Борщ", price=Decimal("95.50"))
+        path = reverse("menu_product", args=[product.pk])
+        self.assertContains(self.client.get(reverse("home")), path)
+        page = self.client.get(path)
+        self.assertContains(page, "Борщ")
+        self.assertContains(page, "95,50&nbsp;₽")
+        self.assertContains(page, reverse("menu_category", args=[category.pk]))
+        self.assertContains(page, "Временно отсутствует")
+        StockBalance.objects.create(product=product, quantity=5)
+        self.assertContains(self.client.get(path), "В наличии")
+
+        product.is_active = False
+        product.save(update_fields=["is_active"])
+        self.assertEqual(self.client.get(path).status_code, 404)

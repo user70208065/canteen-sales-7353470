@@ -36,6 +36,18 @@ def menu_category(request, pk):
 
 
 @require_safe
+def menu_product(request, pk):
+    products = Product.objects.select_related("category", "stock_balance")
+    product = get_object_or_404(products, pk=pk, is_active=True)
+    balance = getattr(product, "stock_balance", None)
+    return render(
+        request,
+        "sales/menu_product.html",
+        {"product": product, "available": balance is not None and balance.quantity > 0},
+    )
+
+
+@require_safe
 @login_required
 def account_entry(request):
     if request.user.has_perms(("sales.add_sale", "sales.view_sale")):

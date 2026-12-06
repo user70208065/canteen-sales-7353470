@@ -1,0 +1,21 @@
+{% extends "sales/base.html" %}
+
+{% block title %}{{ product.name }} · {{ canteen_settings.name }}{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <p class="organization">
+        <a href="{% url 'menu_category' product.category_id %}">{{ product.category.name }}</a>
+    </p>
+    <h1>{{ product.name }}</h1>
+</section>
+<section class="menu entry-form" aria-label="Сведения о блюде">
+    <dl>
+        <dt>Цена за порцию</dt>
+        <dd>{{ product.price|floatformat:"-2" }}&nbsp;₽</dd>
+        <dt>Наличие</dt>
+        <dd>{% if available %}В наличии{% else %}Временно отсутствует{% endif %}</dd>
+    </dl>
+    <a href="{% url 'home' %}">Все блюда</a>
+</section>
+{% endblock %}

@@ -9,7 +9,7 @@
         {% for item in menu_items %}
         <tr>
             <th scope="row">
-                <span class="dish">{{ item.name }}</span>
+                <a class="dish" href="{% url 'menu_product' item.pk %}">{{ item.name }}</a>
                 <span class="category">{{ item.category }}</span>
             </th>
             <td class="price">{{ item.price|floatformat:"-2" }}&nbsp;₽</td>
