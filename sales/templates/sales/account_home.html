@@ -3,18 +3,42 @@
 {% block title %}Личный кабинет · Столовая ООО «А»{% endblock %}
 
 {% block content %}
-<section class="hero">
+<section class="intro">
     <h1>Личный кабинет</h1>
     <p>Вы вошли как {% if profile %}{{ profile.display_name }}{% else %}{{ user.get_short_name|default:user.username }}{% endif %}.</p>
-    <a href="{% url 'account_profile' %}">Изменить профиль</a>
-    {% if perms.sales.add_document %}
-    <a href="{% url 'document_upload' %}">Загрузить документ</a>
-    {% endif %}
-    {% if perms.sales.add_sale %}
-    <a href="{% url 'sale_register' %}">Зарегистрировать продажу</a>
-    {% endif %}
+</section>
+<section class="account-actions" aria-label="Рабочие разделы">
+    <div class="menu entry-form">
+        <h2>{% if perms.sales.view_all_sales %}Продажи столовой сегодня{% else %}Мои продажи сегодня{% endif %}</h2>
+        <p class="account-total">{{ sales_today }}</p>
+        {% if perms.sales.add_sale %}
+        <a href="{% url 'sale_register' %}">Зарегистрировать продажу</a>
+        {% endif %}
+    </div>
     {% if perms.sales.add_stockmovement and perms.sales.view_stockmovement %}
-    <a href="{% url 'stock_receipt' %}">Учесть поступление</a>
+    <div class="menu entry-form">
+        <h2>Поступления</h2>
+        <p>Зарегистрируйте порции и проверьте последние записи.</p>
+        <a href="{% url 'stock_receipt' %}">Учесть поступление</a>
+    </div>
     {% endif %}
+    {% if perms.sales.add_document %}
+    <div class="menu entry-form">
+        <h2>Документы</h2>
+        <p>Храните учебные ведомости с доступом по ролям.</p>
+        <a href="{% url 'document_upload' %}">Загрузить документ</a>
+    </div>
+    {% endif %}
+    {% if pending_feedback is not None %}
+    <div class="menu entry-form">
+        <h2>Новые обращения</h2>
+        <p class="account-total">{{ pending_feedback }}</p>
+        <a href="{% url 'admin:sales_feedback_changelist' %}?status__exact=new">Открыть очередь</a>
+    </div>
+    {% endif %}
+    <div class="menu entry-form">
+        <h2>Профиль</h2>
+        <a href="{% url 'account_profile' %}">Изменить профиль</a>
+    </div>
 </section>
 {% endblock %}

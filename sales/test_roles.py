@@ -8,7 +8,7 @@ from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from .models import Sale, StaffProfile
+from .models import Feedback, Sale, StaffProfile
 from .roles import ADMIN, CASHIER, MANAGER, configure_role_groups
 
 
@@ -115,6 +115,39 @@ class AccountEntryTests(TestCase):
         account = get_user_model().objects.create_user(username="viewer")
         self.client.force_login(account)
         self.assertEqual(self.client.get(path).status_code, 403)
+
+    def test_workspace_counts_only_visible_sales_and_limits_feedback_to_administration(self):
+        users = get_user_model().objects
+        cashier = users.create_user(username="dashboard-cashier")
+        cashier.groups.add(self.groups[CASHIER])
+        manager = users.create_user(username="dashboard-manager")
+        manager.groups.add(self.groups[MANAGER])
+        admin = users.create_user(username="dashboard-admin", is_staff=True)
+        admin.groups.add(self.groups[ADMIN])
+        Sale.objects.create(cashier=cashier)
+        Sale.objects.create()
+        Feedback.objects.create(name="Учебный посетитель", message="Проверка очереди")
+        Feedback.objects.create(name="Другой", message="Уже закрыто", status=Feedback.Status.RESOLVED)
+        path = reverse("account_home")
+
+        self.client.force_login(cashier)
+        page = self.client.get(path)
+        self.assertContains(page, "Мои продажи сегодня")
+        self.assertEqual(page.context["sales_today"], 1)
+        self.assertNotContains(page, "Новые обращения")
+        self.assertNotContains(page, "Учесть поступление")
+
+        self.client.force_login(manager)
+        page = self.client.get(path)
+        self.assertContains(page, "Продажи столовой сегодня")
+        self.assertContains(page, "Учесть поступление")
+        self.assertNotContains(page, "Новые обращения")
+        self.assertEqual(page.context["sales_today"], 2)
+
+        self.client.force_login(admin)
+        page = self.client.get(path)
+        self.assertContains(page, "Новые обращения")
+        self.assertEqual(page.context["pending_feedback"], 1)
 
     def test_cashier_only_sees_own_receipts_while_manager_can_view_legacy_sales(self):
         users = get_user_model().objects

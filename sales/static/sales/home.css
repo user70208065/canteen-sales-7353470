@@ -206,3 +206,24 @@ a,
     cursor: pointer;
     font-weight: 650;
 }
+
+.account-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+}
+
+.account-actions h2 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.account-actions p {
+    margin: 0.45rem 0;
+}
+
+.account-total {
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}

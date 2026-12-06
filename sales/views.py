@@ -5,10 +5,11 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
 from .forms import SaleRegistrationForm, StaffProfileForm, StockReceiptForm
-from .models import Category, Product, Sale, StaffProfile, StockMovement
+from .models import Category, Feedback, Product, Sale, StaffProfile, StockMovement
 from .services import receive_stock, register_sale
 
 
@@ -70,7 +71,16 @@ def account_entry(request):
 @permission_required("sales.view_sale", raise_exception=True)
 def account_home(request):
     profile = StaffProfile.objects.filter(user=request.user).first()
-    return render(request, "sales/account_home.html", {"profile": profile})
+    today = timezone.localdate()
+    sales_today = Sale.objects.visible_to(request.user).filter(created_at__date=today).count()
+    pending_feedback = None
+    if request.user.is_staff and request.user.has_perm("sales.view_feedback"):
+        pending_feedback = Feedback.objects.filter(status=Feedback.Status.NEW).count()
+    return render(
+        request,
+        "sales/account_home.html",
+        {"profile": profile, "sales_today": sales_today, "pending_feedback": pending_feedback},
+    )
 
 
 @require_http_methods(["GET", "POST"])
