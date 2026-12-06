@@ -44,3 +44,13 @@ class PublicInformationTests(TestCase):
         self.assertContains(response, "сумму ранее оформленного чека")
         self.assertContains(response, f'href="{reverse("menu_categories")}"')
         self.assertContains(response, f'href="{reverse("login")}"')
+
+    def test_contacts_show_configured_address_and_work_without_it(self):
+        path = reverse("contacts")
+        response = self.client.get(path)
+        self.assertNotContains(response, "mailto:")
+        self.assertContains(response, "оставьте обращение")
+        CanteenSettings.objects.create(contact_email="canteen@example.com")
+        response = self.client.get(path)
+        self.assertContains(response, 'href="mailto:canteen@example.com"')
+        self.assertContains(response, f'href="{reverse("feedback")}"')

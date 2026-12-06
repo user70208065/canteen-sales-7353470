@@ -1,0 +1,19 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Контакты · {{ canteen_settings.name }}{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <p class="organization">{{ canteen_settings.name }}</p>
+    <h1>Контакты</h1>
+</section>
+<section class="menu entry-form">
+    <h2>Вопросы о меню и обслуживании</h2>
+    {% if canteen_settings.contact_email %}
+    <p>Учебный адрес электронной почты</p>
+    <p><a href="mailto:{{ canteen_settings.contact_email }}">{{ canteen_settings.contact_email }}</a></p>
+    {% endif %}
+    <p>Чтобы связаться с ответственным за столовую, <a href="{% url 'feedback' %}">оставьте обращение</a>. Укажите свою почту, если нужен ответ.</p>
+    <p><a href="{% url 'working_hours' %}">Посмотреть часы обслуживания</a></p>
+</section>
+{% endblock %}

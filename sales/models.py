@@ -15,6 +15,7 @@ class CanteenSettings(models.Model):
     name = models.CharField("название столовой", max_length=120, default="Столовая ООО «А»")
     author_name = models.CharField("ФИО автора", max_length=150, blank=True)
     working_hours = models.CharField("режим работы", max_length=200, blank=True)
+    contact_email = models.EmailField("почта столовой", blank=True)
 
     class Meta:
         verbose_name = "настройки столовой"
