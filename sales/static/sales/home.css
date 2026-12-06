@@ -68,6 +68,10 @@ table {
     overflow-x: auto;
 }
 
+.report-detail {
+    margin-top: 1.25rem;
+}
+
 th,
 td {
     padding: 0.85rem 1.25rem;

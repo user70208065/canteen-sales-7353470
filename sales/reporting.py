@@ -55,14 +55,32 @@ def sales_summary(user, period):
     sales = sales_for_period(user, period)
     prices = (
         SaleLine.objects.filter(sale__in=sales).order_by()
-        .values("unit_price").annotate(quantity=Sum("quantity"))
+        .values("product_id", "product__name", "product__category__name", "unit_price")
+        .annotate(quantity=Sum("quantity"))
+        .order_by("product__category__name", "product__name", "product_id", "unit_price")
     )
-    quantity = 0
-    revenue = Decimal("0.00")
+    products, categories = {}, {}
+    total_quantity = 0
+    total_revenue = Decimal("0.00")
     for row in prices:
-        quantity += row["quantity"]
-        revenue += row["unit_price"] * row["quantity"]
-    return {"sale_count": sales.count(), "quantity": quantity, "revenue": revenue}
+        category = row["product__category__name"]
+        product = products.setdefault(row["product_id"], {
+            "category": category, "name": row["product__name"], "quantity": 0, "revenue": Decimal(0),
+        })
+        subtotal = categories.setdefault(category, {
+            "name": category, "quantity": 0, "revenue": Decimal(0),
+        })
+        quantity = row["quantity"]
+        revenue = row["unit_price"] * quantity
+        for totals in (product, subtotal):
+            totals["quantity"] += quantity
+            totals["revenue"] += revenue
+        total_quantity += quantity
+        total_revenue += revenue
+    return {
+        "sale_count": sales.count(), "quantity": total_quantity, "revenue": total_revenue,
+        "items": list(products.values()), "categories": list(categories.values()),
+    }
 
 
 @require_safe

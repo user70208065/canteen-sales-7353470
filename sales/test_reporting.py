@@ -60,14 +60,35 @@ class ReportingTests(TestCase):
 
         self.client.force_login(self.manager)
         page = self.client.get(path, period)
-        self.assertEqual(page.context["summary"], {
-            "sale_count": 2, "quantity": 3, "revenue": Decimal("0.40")
-        })
+        fields = ("sale_count", "quantity", "revenue")
+        self.assertEqual(tuple(page.context["summary"][key] for key in fields), (2, 3, Decimal("0.40")))
         self.client.force_login(self.cashier)
         page = self.client.get(path, period)
-        self.assertEqual(page.context["summary"], {
-            "sale_count": 1, "quantity": 2, "revenue": Decimal("0.20")
-        })
+        self.assertEqual(tuple(page.context["summary"][key] for key in fields), (1, 2, Decimal("0.20")))
         error = self.client.get(path, {"start": "2026-12-07", "end": "2026-12-06"})
         self.assertIsNone(error.context["summary"])
         self.assertContains(error, "Конечная дата должна быть не раньше начальной.")
+
+    def test_report_groups_price_versions_by_dish_and_totals_by_category(self):
+        drinks = Category.objects.create(name="Напитки")
+        soups = Category.objects.create(name="Супы")
+        juice = Product.objects.create(category=drinks, name="Морс", price="200.00")
+        tea = Product.objects.create(category=drinks, name="Чай", price="99.00")
+        broth = Product.objects.create(category=soups, name="Суп", price="99.00")
+        for sale, product, quantity, price in (
+            (self.own, juice, 2, "45.00"), (self.other, juice, 1, "49.50"),
+            (self.own, tea, 1, "20.00"), (self.other, broth, 1, "60.00"),
+        ):
+            SaleLine.objects.create(sale=sale, product=product, quantity=quantity, unit_price=price)
+        self.client.force_login(self.manager)
+        page = self.client.get(reverse("sale_report"), {"start": "2026-12-06", "end": "2026-12-06"})
+        self.assertContains(page, "По категориям")
+        summary = page.context["summary"]
+        self.assertEqual(summary["items"][0], {
+            "category": "Напитки", "name": "Морс", "quantity": 3, "revenue": Decimal("139.50")
+        })
+        self.assertEqual(summary["categories"], [
+            {"name": "Напитки", "quantity": 4, "revenue": Decimal("159.50")},
+            {"name": "Супы", "quantity": 1, "revenue": Decimal("60.00")},
+        ])
+        self.assertEqual(summary["revenue"], Decimal("219.50"))

@@ -17,4 +17,38 @@
     </dl>
     {% endif %}
 </section>
+{% if summary.items %}
+<section class="menu report-detail" aria-labelledby="report-items">
+    <div class="menu-heading"><h2 id="report-items">По блюдам</h2></div>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="report-items">
+        <table>
+            <thead><tr><th scope="col">Категория</th><th scope="col">Блюдо</th><th scope="col" class="price">Порций</th><th scope="col" class="price">Выручка</th></tr></thead>
+            <tbody>
+                {% for item in summary.items %}
+                <tr>
+                    <td>{{ item.category }}</td><th scope="row">{{ item.name }}</th>
+                    <td class="price">{{ item.quantity }}</td><td class="price">{{ item.revenue|floatformat:2 }}&nbsp;₽</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+<section class="menu report-detail" aria-labelledby="report-categories">
+    <div class="menu-heading"><h2 id="report-categories">По категориям</h2></div>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="report-categories">
+        <table>
+            <thead><tr><th scope="col">Категория</th><th scope="col" class="price">Порций</th><th scope="col" class="price">Выручка</th></tr></thead>
+            <tbody>
+                {% for category in summary.categories %}
+                <tr>
+                    <th scope="row">{{ category.name }}</th><td class="price">{{ category.quantity }}</td>
+                    <td class="price">{{ category.revenue|floatformat:2 }}&nbsp;₽</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
 {% endblock %}
