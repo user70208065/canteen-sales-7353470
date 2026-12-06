@@ -75,7 +75,6 @@ class DocumentUploadTests(TestCase):
                     self.assertEqual(response.status_code, 200)
                     self.assertEqual(response["Content-Disposition"], 'attachment; filename="sample.txt"')
                     self.assertEqual(b"".join(response.streaming_content), b"trial")
-                    response.close()
                 self.client.force_login(self.other)
                 self.assertEqual(self.client.get(path).status_code, 404)
                 self.client.force_login(self.cashier)
