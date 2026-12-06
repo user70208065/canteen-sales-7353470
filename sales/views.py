@@ -19,6 +19,14 @@ def home(request):
 
 
 @require_safe
+def menu_available(request):
+    items = Product.objects.filter(
+        is_active=True, stock_balance__quantity__gt=0
+    ).select_related("category")
+    return render(request, "sales/menu_available.html", {"menu_items": items})
+
+
+@require_safe
 def menu_categories(request):
     categories = Category.objects.annotate(
         active_items=Count("products", filter=Q(products__is_active=True))

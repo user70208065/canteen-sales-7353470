@@ -103,7 +103,17 @@ tbody tr:last-child > * {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 1.25rem;
+    margin: 0;
+}
+
+.site-header {
     margin-bottom: 2rem;
+}
+
+.site-nav-account {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #c8d5cd;
 }
 
 a,

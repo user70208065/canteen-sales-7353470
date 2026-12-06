@@ -61,3 +61,30 @@ class PublicInformationTests(TestCase):
         self.assertContains(page, "<details>", count=4)
         self.assertContains(page, f'href="{reverse("feedback")}"')
         self.assertContains(self.client.get(reverse("about")), f'href="{reverse("faq")}"')
+
+    def test_public_navigation_links_to_ten_reachable_pages(self):
+        routes = (
+            "home", "menu_categories", "menu_available", "about", "working_hours",
+            "contacts", "help", "faq", "feedback", "login",
+        )
+        page = self.client.get(reverse("home"))
+        public_nav = page.content.decode().split('aria-label="Разделы для посетителей">', 1)[1]
+        public_nav = public_nav.split("</nav>", 1)[0]
+        self.assertEqual(public_nav.count("href="), len(routes))
+        for route in routes:
+            with self.subTest(route=route):
+                path = reverse(route)
+                self.assertIn(f'href="{path}"', public_nav)
+                self.assertEqual(self.client.get(path).status_code, 200)
+
+    def test_available_menu_only_lists_active_dishes_with_stock(self):
+        category = Category.objects.create(name="Супы")
+        available = Product.objects.create(category=category, name="Борщ", price=95)
+        Product.objects.create(category=category, name="Уха", price=80)
+        inactive = Product.objects.create(category=category, name="Рассольник", price=70, is_active=False)
+        StockBalance.objects.create(product=available, quantity=1)
+        StockBalance.objects.create(product=inactive, quantity=10)
+        response = self.client.get(reverse("menu_available"))
+        self.assertContains(response, "Борщ")
+        self.assertNotContains(response, "Уха")
+        self.assertNotContains(response, "Рассольник")

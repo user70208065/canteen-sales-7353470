@@ -1,0 +1,16 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Блюда в наличии · {{ canteen_settings.name }}{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <h1>Блюда в наличии</h1>
+    <p>Позиции, по которым остались порции. <a href="{% url 'home' %}">Открыть всё меню</a>.</p>
+</section>
+<section class="menu" aria-labelledby="menu-title">
+    <div class="menu-heading">
+        <h2 id="menu-title">Доступные блюда</h2>
+    </div>
+    {% include "sales/menu_table.html" %}
+</section>
+{% endblock %}
