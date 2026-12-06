@@ -16,11 +16,13 @@
         <a href="{% url 'sale_register' %}">Зарегистрировать продажу</a>
         {% endif %}
     </div>
-    {% if perms.sales.add_stockmovement and perms.sales.view_stockmovement %}
+    {% if perms.sales.view_stockbalance %}
     <div class="menu entry-form">
-        <h2>Поступления</h2>
-        <p>Зарегистрируйте порции и проверьте последние записи.</p>
+        <h2>Остатки</h2>
+        <p><a href="{% url 'account_stock' %}">Посмотреть остатки</a></p>
+        {% if perms.sales.add_stockmovement and perms.sales.view_stockmovement %}
         <a href="{% url 'stock_receipt' %}">Учесть поступление</a>
+        {% endif %}
     </div>
     {% endif %}
     {% if perms.sales.add_document %}

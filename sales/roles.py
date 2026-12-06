@@ -18,7 +18,7 @@ ROLE_PERMISSIONS = {
         "add_canteensettings", "change_canteensettings", "view_canteensettings",
         "view_all_documents",
     },
-    MANAGER: CATALOG_READ | TEAM_SALES_READ | STOCK_RECEIPT | DOCUMENT_UPLOAD,
+    MANAGER: CATALOG_READ | TEAM_SALES_READ | STOCK_RECEIPT | DOCUMENT_UPLOAD | {"view_stockbalance"},
     CASHIER: CATALOG_READ | SALES_READ | {"add_sale"},
 }
 

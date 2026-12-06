@@ -23,6 +23,7 @@ LABELS = {
     "sale_history": "История продаж",
     "document_upload": "Загрузка документа",
     "stock_receipt": "Поступление порций",
+    "account_stock": "Остатки",
     "sale_register": "Регистрация продажи",
     "sale_detail": "Чек",
 }
@@ -34,6 +35,7 @@ PARENT_SECTIONS = {
     "sale_history": "account_home",
     "document_upload": "account_home",
     "stock_receipt": "account_home",
+    "account_stock": "account_home",
     "sale_register": "account_home",
     "sale_detail": "account_home",
 }

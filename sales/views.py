@@ -3,7 +3,8 @@ from uuid import uuid4
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ValidationError
-from django.db.models import Count, Q
+from django.db.models import Count, IntegerField, Q
+from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
@@ -100,6 +101,16 @@ def account_profile(request):
         initial = {"display_name": profile.display_name} if profile else None
         form = StaffProfileForm(initial=initial)
     return render(request, "sales/account_profile.html", {"form": form})
+
+
+@require_safe
+@login_required
+@permission_required("sales.view_stockbalance", raise_exception=True)
+def account_stock(request):
+    products = Product.objects.select_related("category").annotate(
+        available_quantity=Coalesce("stock_balance__quantity", 0, output_field=IntegerField())
+    )
+    return render(request, "sales/account_stock.html", {"products": products})
 
 
 @require_http_methods(["GET", "POST"])

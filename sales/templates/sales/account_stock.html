@@ -1,0 +1,32 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Остатки · {{ canteen_settings.name }}{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <h1>Остатки</h1>
+    <p>Количество порций после учтённых поступлений и продаж.</p>
+    {% if perms.sales.add_stockmovement and perms.sales.view_stockmovement %}
+    <a href="{% url 'stock_receipt' %}">Учесть поступление</a>
+    {% endif %}
+</section>
+<section class="menu table-scroll" tabindex="0" aria-label="Остатки по блюдам">
+    <table>
+        <thead>
+            <tr><th scope="col">Блюдо</th><th scope="col">Категория</th><th scope="col" class="price">Порций</th><th scope="col">В меню</th></tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <th scope="row">{{ product.name }}</th>
+                <td>{{ product.category.name }}</td>
+                <td class="price">{{ product.available_quantity }}</td>
+                <td>{% if product.is_active %}Да{% else %}Скрыто{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">Позиции меню пока не добавлены.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
