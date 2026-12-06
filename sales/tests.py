@@ -10,7 +10,7 @@ from django.db import IntegrityError, transaction
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from sales.models import Category, Product, Sale, SaleLine
+from sales.models import Category, Product, Sale, SaleLine, StockBalance, StockMovement
 from sales.services import register_sale
 
 
@@ -64,6 +64,7 @@ class SaleRegistrationTests(TestCase):
         cls.product = Product.objects.create(
             category=category, name="Борщ со сметаной", price=Decimal("95.00")
         )
+        StockBalance.objects.create(product=cls.product, quantity=5)
         cls.cashier = get_user_model().objects.create_user(username="demo_cashier")
         cls.cashier.user_permissions.add(
             *Permission.objects.filter(
@@ -101,6 +102,17 @@ class SaleRegistrationTests(TestCase):
         self.assertEqual(first["Location"], second["Location"])
         self.assertEqual(Sale.objects.count(), 1)
         self.assertEqual(SaleLine.objects.count(), 1)
+        self.assertEqual(StockBalance.objects.get(product=self.product).quantity, 3)
+        movement = StockMovement.objects.get()
+        self.assertEqual(movement.kind, StockMovement.Kind.SALE)
+        self.assertEqual(movement.sale_line, SaleLine.objects.get())
+
+    def test_insufficient_stock_leaves_no_sale_or_movement(self):
+        response = self.client.post(self.registration_url, {**self.data, "quantity": 6})
+        self.assertFormError(response.context["form"], "quantity", "На остатке недостаточно порций.")
+        self.assertFalse(Sale.objects.exists())
+        self.assertFalse(StockMovement.objects.exists())
+        self.assertEqual(StockBalance.objects.get(product=self.product).quantity, 5)
 
     def test_zero_quantity_does_not_record_sale(self):
         self.data["quantity"] = 0

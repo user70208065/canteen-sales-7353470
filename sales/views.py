@@ -77,7 +77,8 @@ def stock_receipt(request):
                 return redirect("stock_receipt")
     else:
         form = StockReceiptForm(initial={"request_id": uuid4()})
-    recent_receipts = StockMovement.objects.select_related("product", "received_by")[:20]
+    recent_receipts = StockMovement.objects.filter(kind=StockMovement.Kind.RECEIPT)
+    recent_receipts = recent_receipts.select_related("product", "received_by")[:20]
     return render(
         request, "sales/stock_receipt.html", {"form": form, "recent_receipts": recent_receipts}
     )
@@ -99,6 +100,8 @@ def sale_register(request):
                 )
             except Product.DoesNotExist:
                 form.add_error("product", "Позиция меню больше недоступна.")
+            except ValidationError as error:
+                form.add_error("quantity", error)
             else:
                 return redirect("sale_detail", pk=sale.pk)
     else:

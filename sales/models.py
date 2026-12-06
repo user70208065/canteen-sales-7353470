@@ -82,28 +82,43 @@ class StockBalance(models.Model):
 
 
 class StockMovement(models.Model):
+    class Kind(models.TextChoices):
+        RECEIPT = "receipt", "Поступление"
+        SALE = "sale", "Списание"
+
     request_id = models.UUIDField(unique=True, editable=False)
     product = models.ForeignKey(
         Product, on_delete=models.PROTECT, related_name="stock_movements", verbose_name="позиция"
     )
-    quantity = models.PositiveIntegerField("поступило порций")
+    kind = models.CharField("операция", max_length=7, choices=Kind, default=Kind.RECEIPT)
+    quantity = models.PositiveIntegerField("количество порций")
     received_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, verbose_name="ответственный"
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT, verbose_name="ответственный"
+    )
+    sale_line = models.OneToOneField(
+        "SaleLine", null=True, blank=True, on_delete=models.PROTECT, verbose_name="строка продажи"
     )
     created_at = models.DateTimeField("время", default=timezone.now, db_index=True)
 
     class Meta:
         ordering = ["-created_at", "-pk"]
-        verbose_name = "поступление"
-        verbose_name_plural = "поступления"
+        verbose_name = "движение остатка"
+        verbose_name_plural = "движения остатков"
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(quantity__gt=0), name="sales_movement_positive_quantity"
             ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(kind="receipt", sale_line__isnull=True, received_by__isnull=False)
+                    | models.Q(kind="sale", sale_line__isnull=False)
+                ),
+                name="sales_movement_matches_kind",
+            ),
         ]
 
     def __str__(self):
-        return f"{self.product} +{self.quantity}"
+        return f"{self.get_kind_display()} · {self.product} · {self.quantity}"
 
 
 class SaleQuerySet(models.QuerySet):

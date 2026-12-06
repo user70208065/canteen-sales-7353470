@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
@@ -31,13 +33,32 @@ def receive_stock(*, request_id, product_id, quantity, employee):
 
 @transaction.atomic
 def register_sale(*, request_id, product_id, quantity, cashier=None):
+    if not 1 <= quantity <= MAX_QUANTITY:
+        raise ValidationError("Укажите допустимое количество порций.")
+    product = Product.objects.select_for_update().get(pk=product_id, is_active=True)
     sale, created = Sale.objects.get_or_create(
         request_id=request_id, defaults={"cashier": cashier}
     )
-    if created:
-        # Фиксируем цену внутри той же транзакции, что и запись продажи.
-        product = Product.objects.select_for_update().get(pk=product_id, is_active=True)
-        SaleLine.objects.create(
-            sale=sale, product=product, quantity=quantity, unit_price=product.price
-        )
+    if not created:
+        line = sale.lines.filter(product=product, quantity=quantity).first()
+        if sale.cashier != cashier or line is None:
+            raise ValidationError("Откройте новую форму для другой продажи.")
+        return sale
+
+    balance = StockBalance.objects.select_for_update().filter(product=product).first()
+    if balance is None or balance.quantity < quantity:
+        raise ValidationError("На остатке недостаточно порций.")
+    line = SaleLine.objects.create(
+        sale=sale, product=product, quantity=quantity, unit_price=product.price
+    )
+    balance.quantity -= quantity
+    balance.save(update_fields=["quantity"])
+    StockMovement.objects.create(
+        request_id=uuid4(),
+        product=product,
+        kind=StockMovement.Kind.SALE,
+        quantity=quantity,
+        sale_line=line,
+        received_by=cashier,
+    )
     return sale
