@@ -30,6 +30,7 @@ urlpatterns = [
     path("account/", views.account_home, name="account_home"),
     path("account/profile/", views.account_profile, name="account_profile"),
     path("account/sales/", reporting.sale_history, name="sale_history"),
+    path("account/sales/report/", reporting.sale_report, name="sale_report"),
     path("account/documents/upload/", documents.document_upload, name="document_upload"),
     path("account/documents/<int:pk>/download/", documents.document_download, name="document_download"),
     path("account/stock/", views.account_stock, name="account_stock"),

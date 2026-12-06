@@ -11,7 +11,8 @@
     <div class="menu entry-form">
         <h2>{% if perms.sales.view_all_sales %}Продажи столовой сегодня{% else %}Мои продажи сегодня{% endif %}</h2>
         <p class="account-total">{{ sales_today }}</p>
-        <a href="{% url 'sale_history' %}">Открыть историю</a>
+        <p><a href="{% url 'sale_history' %}">Открыть историю</a></p>
+        <p><a href="{% url 'sale_report' %}">Отчёт о продажах</a></p>
         {% if perms.sales.add_sale %}
         <a href="{% url 'sale_register' %}">Зарегистрировать продажу</a>
         {% endif %}

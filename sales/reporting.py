@@ -1,20 +1,25 @@
+from decimal import Decimal
 from urllib.parse import urlencode
 
 from django import forms
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
+from django.db.models import Sum
 from django.shortcuts import render
+from django.utils import timezone
 from django.views.decorators.http import require_safe
 
-from .models import Sale
+from .models import Sale, SaleLine
 
 
 class SalesPeriodForm(forms.Form):
     start = forms.DateField(
-        label="Дата с", required=False, widget=forms.DateInput(attrs={"type": "date"})
+        label="Дата с", required=False,
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
     )
     end = forms.DateField(
-        label="Дата по", required=False, widget=forms.DateInput(attrs={"type": "date"})
+        label="Дата по", required=False,
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
     )
 
     def clean(self):
@@ -37,6 +42,38 @@ def sales_for_period(user, period):
 
 def period_query(period):
     return urlencode({name: value.isoformat() for name, value in period.items() if value})
+
+
+def report_period_form(query):
+    if "start" not in query and "end" not in query:
+        today = timezone.localdate().isoformat()
+        query = {"start": today, "end": today}
+    return SalesPeriodForm(query)
+
+
+def sales_summary(user, period):
+    sales = sales_for_period(user, period)
+    prices = (
+        SaleLine.objects.filter(sale__in=sales).order_by()
+        .values("unit_price").annotate(quantity=Sum("quantity"))
+    )
+    quantity = 0
+    revenue = Decimal("0.00")
+    for row in prices:
+        quantity += row["quantity"]
+        revenue += row["unit_price"] * row["quantity"]
+    return {"sale_count": sales.count(), "quantity": quantity, "revenue": revenue}
+
+
+@require_safe
+@login_required
+@permission_required("sales.view_sale", raise_exception=True)
+def sale_report(request):
+    form = report_period_form(request.GET)
+    summary = sales_summary(request.user, form.cleaned_data) if form.is_valid() else None
+    return render(
+        request, "sales/sale_report.html", {"form": form, "summary": summary}
+    )
 
 
 @require_safe

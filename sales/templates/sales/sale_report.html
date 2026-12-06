@@ -1,0 +1,20 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Отчёт о продажах · {{ canteen_settings.name }}{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <h1>Отчёт о продажах</h1>
+    <p>{% if perms.sales.view_all_sales %}Продажи столовой{% else %}Ваши продажи{% endif %} за выбранный период.</p>
+</section>
+<section class="menu" aria-label="Период и общие итоги">
+    {% include "sales/period_filter.html" %}
+    {% if summary %}
+    <dl class="entry-form">
+        <dt>Чеков</dt><dd>{{ summary.sale_count }}</dd>
+        <dt>Порций</dt><dd>{{ summary.quantity }}</dd>
+        <dt>Выручка</dt><dd>{{ summary.revenue|floatformat:2 }}&nbsp;₽</dd>
+    </dl>
+    {% endif %}
+</section>
+{% endblock %}
