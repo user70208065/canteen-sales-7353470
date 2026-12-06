@@ -8,7 +8,8 @@
     <link rel="stylesheet" href="{% static 'sales/home.css' %}">
 </head>
 <body>
-    <main class="layout">
+    <div class="layout">
+        <a class="skip-link" href="#main-content">К основному содержанию</a>
         <header class="site-header">
             <nav class="site-nav" aria-label="Разделы для посетителей">
                 <a href="{% url 'home' %}">Учебное меню</a>
@@ -43,13 +44,15 @@
             {% endif %}
         </header>
         {% breadcrumbs %}
-        {% block content %}{% endblock %}
+        <main id="main-content" tabindex="-1">
+            {% block content %}{% endblock %}
+        </main>
         <footer class="site-footer">
             <p>{{ canteen_settings.name }}</p>
             {% if canteen_settings.author_name %}
             <p>Автор веб-сервиса: {{ canteen_settings.author_name }}</p>
             {% endif %}
         </footer>
-    </main>
+    </div>
 </body>
 </html>

@@ -311,3 +311,27 @@ a,
         gap: 0.55rem 1rem;
     }
 }
+
+.skip-link {
+    position: absolute;
+    z-index: 1;
+    top: 0.5rem;
+    left: 0.75rem;
+    padding: 0.7rem 1rem;
+    transform: translateY(calc(-100% - 1rem));
+    border-radius: 0.35rem;
+    background: #fff;
+    font-weight: 650;
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.table-scroll:focus-visible {
+    outline-offset: -3px;
+}
+
+.entry-form [aria-invalid="true"] {
+    border-color: #9b2923;
+}
