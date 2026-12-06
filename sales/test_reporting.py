@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from docx import Document as WordDocument
 from openpyxl import load_workbook
 
 from .models import Category, Product, Sale, SaleLine
@@ -120,3 +121,24 @@ class ReportingTests(TestCase):
         self.assertEqual(invalid.status_code, 400)
         response = self.client.get(reverse("sale_report"), {"start": "", "end": ""})
         self.assertContains(response, f"{path}?start=&amp;end=")
+
+    def test_docx_download_contains_the_period_and_only_authorized_totals(self):
+        category = Category.objects.create(name="Горячее")
+        product = Product.objects.create(category=category, name="Каша", price="90.00")
+        SaleLine.objects.create(sale=self.own, product=product, quantity=3, unit_price="17.25")
+        SaleLine.objects.create(sale=self.other, product=product, quantity=3, unit_price="17.25")
+        path = reverse("sale_report_docx")
+        self.assertEqual(self.client.get(path).status_code, 302)
+        self.client.force_login(self.cashier)
+        query = {"start": "2026-12-06", "end": "2026-12-06"}
+        response = self.client.get(path, query)
+        self.assertEqual(response["Content-Disposition"], 'attachment; filename="sales-report.docx"')
+        word = WordDocument(BytesIO(response.content))
+        self.assertIn("06.12.2026", word.paragraphs[1].text)
+        self.assertIn("51,75", word.paragraphs[3].text)
+        self.assertEqual([cell.text for cell in word.tables[0].rows[1].cells], [
+            "Горячее", "Каша", "3", "51,75",
+        ])
+        self.assertEqual(word.tables[1].rows[1].cells[0].text, "Горячее")
+        page = self.client.get(reverse("sale_report"), query)
+        self.assertContains(page, f"{path}?start=2026-12-06&amp;end=2026-12-06")
