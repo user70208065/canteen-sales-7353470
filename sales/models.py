@@ -37,6 +37,21 @@ class Category(models.Model):
         return self.name
 
 
+class Feedback(models.Model):
+    name = models.CharField("имя", max_length=100)
+    email = models.EmailField("электронная почта для ответа", blank=True)
+    message = models.CharField("сообщение", max_length=2000)
+    created_at = models.DateTimeField("получено", auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        verbose_name = "обращение"
+        verbose_name_plural = "обращения"
+
+    def __str__(self):
+        return f"Обращение №{self.pk}"
+
+
 class Product(models.Model):
     category = models.ForeignKey(
         Category, on_delete=models.PROTECT, related_name="products"

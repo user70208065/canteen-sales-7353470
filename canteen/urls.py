@@ -2,12 +2,14 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from sales import views
+from sales import feedback, views
 
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", views.home, name="home"),
+    path("feedback/", feedback.feedback_create, name="feedback"),
+    path("feedback/received/", feedback.feedback_received, name="feedback_received"),
     path(
         "login/",
         auth_views.LoginView.as_view(template_name="sales/login.html"),

@@ -1,0 +1,11 @@
+{% extends "sales/base.html" %}
+
+{% block title %}Обращение принято · Столовая ООО «А»{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Обращение принято</h1>
+    <p>Спасибо за сообщение. Его увидит ответственный за работу столовой.</p>
+    <a href="{% url 'home' %}">Вернуться к меню</a>
+</section>
+{% endblock %}
