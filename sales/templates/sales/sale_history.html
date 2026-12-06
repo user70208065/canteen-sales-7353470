@@ -1,0 +1,46 @@
+{% extends "sales/base.html" %}
+
+{% block title %}История продаж · {{ canteen_settings.name }}{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <h1>История продаж</h1>
+    <p>Выберите период и откройте нужный чек.</p>
+</section>
+<section class="menu" aria-label="Журнал продаж">
+    {% include "sales/period_filter.html" %}
+    {% if not form.errors %}
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Продажи за период">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Чек</th>
+                    <th scope="col">Дата и время</th>
+                    {% if perms.sales.view_all_sales %}<th scope="col">Кассир</th>{% endif %}
+                    <th scope="col" class="price">Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in page %}
+                <tr>
+                    <th scope="row"><a href="{% url 'sale_detail' sale.pk %}">№{{ sale.pk }}</a></th>
+                    <td>{{ sale.created_at|date:"d.m.Y H:i" }}</td>
+                    {% if perms.sales.view_all_sales %}<td>{{ sale.cashier.username|default:"—" }}</td>{% endif %}
+                    <td class="price">{{ sale.total|floatformat:2 }}&nbsp;₽</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="{% if perms.sales.view_all_sales %}4{% else %}3{% endif %}">Продаж за выбранный период нет.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if page.has_other_pages %}
+    <nav class="entry-form" aria-label="Страницы журнала">
+        {% if page.has_previous %}<a href="?{% if period_query %}{{ period_query }}&amp;{% endif %}page={{ page.previous_page_number }}">Назад</a>{% endif %}
+        <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?{% if period_query %}{{ period_query }}&amp;{% endif %}page={{ page.next_page_number }}">Далее</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% endif %}
+</section>
+{% endblock %}
