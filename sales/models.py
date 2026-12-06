@@ -30,6 +30,15 @@ def document_storage_path(instance, filename):
     return f"documents/{uuid4().hex}{PurePath(filename).suffix.lower()}"
 
 
+class DocumentQuerySet(models.QuerySet):
+    def visible_to(self, user):
+        if not user.has_perm("sales.view_document"):
+            return self.none()
+        if user.has_perm("sales.view_all_documents"):
+            return self
+        return self.filter(owner=user)
+
+
 class Document(models.Model):
     title = models.CharField("название", max_length=150)
     file = models.FileField("файл", upload_to=document_storage_path)
@@ -39,9 +48,11 @@ class Document(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, verbose_name="загрузил"
     )
     created_at = models.DateTimeField("загружено", auto_now_add=True, db_index=True)
+    objects = DocumentQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+        permissions = [("view_all_documents", "Может просматривать документы всех сотрудников")]
         verbose_name = "документ"
         verbose_name_plural = "документы"
 

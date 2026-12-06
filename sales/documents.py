@@ -3,8 +3,9 @@ from pathlib import PurePath
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
-from django.shortcuts import redirect, render
-from django.views.decorators.http import require_http_methods
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods, require_safe
 
 from .models import Document
 
@@ -62,4 +63,22 @@ def document_upload(request):
             raise
         messages.success(request, "Документ сохранён.")
         return redirect("document_upload")
-    return render(request, "sales/document_upload.html", {"form": form})
+    recent = Document.objects.visible_to(request.user)[:5]
+    return render(request, "sales/document_upload.html", {"form": form, "recent_documents": recent})
+
+
+@require_safe
+@login_required
+@permission_required("sales.view_document", raise_exception=True)
+def document_download(request, pk):
+    document = get_object_or_404(Document.objects.visible_to(request.user), pk=pk)
+    try:
+        data = document.file.open("rb")
+    except FileNotFoundError as error:
+        raise Http404("Файл отсутствует.") from error
+    response = FileResponse(
+        data, as_attachment=True, filename=document.original_name,
+        content_type="application/octet-stream",
+    )
+    response["Cache-Control"] = "private, no-store"
+    return response

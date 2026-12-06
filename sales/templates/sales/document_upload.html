@@ -14,4 +14,14 @@
     </form>
     <a href="{% url 'account_home' %}">Вернуться в кабинет</a>
 </section>
+{% if recent_documents %}
+<section class="hero">
+    <h2>Недавно загруженные</h2>
+    <ul>
+        {% for document in recent_documents %}
+        <li><a href="{% url 'document_download' document.pk %}">{{ document.title }}</a></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
 {% endblock %}

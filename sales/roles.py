@@ -10,12 +10,13 @@ CATALOG_READ = {"view_category", "view_product"}
 SALES_READ = {"view_sale", "view_saleline"}
 TEAM_SALES_READ = SALES_READ | {"view_all_sales"}
 STOCK_RECEIPT = {"add_stockmovement", "view_stockmovement"}
-DOCUMENT_UPLOAD = {"add_document"}
+DOCUMENT_UPLOAD = {"add_document", "view_document"}
 ROLE_PERMISSIONS = {
     ADMIN: CATALOG_READ | TEAM_SALES_READ | STOCK_RECEIPT | DOCUMENT_UPLOAD | {
         "add_category", "change_category", "add_product", "change_product", "view_stockbalance",
         "view_feedback", "change_feedback",
         "add_canteensettings", "change_canteensettings", "view_canteensettings",
+        "view_all_documents",
     },
     MANAGER: CATALOG_READ | TEAM_SALES_READ | STOCK_RECEIPT | DOCUMENT_UPLOAD,
     CASHIER: CATALOG_READ | SALES_READ | {"add_sale"},
