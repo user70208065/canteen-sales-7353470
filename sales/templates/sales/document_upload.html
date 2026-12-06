@@ -7,10 +7,10 @@
     <h1>Загрузка документа</h1>
     <p>Поддерживаются PDF и текстовые файлы UTF-8 размером до 2 МБ.</p>
     {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
-    <form method="post" enctype="multipart/form-data" class="sale-form">
+    <form method="post" enctype="multipart/form-data" class="entry-form compact-form">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Сохранить</button>
+        <button type="submit" class="primary-button">Сохранить</button>
     </form>
     {% if perms.sales.view_document %}<a href="{% url 'document_list' %}">Все документы</a>{% endif %}
     <a href="{% url 'account_home' %}">Вернуться в кабинет</a>

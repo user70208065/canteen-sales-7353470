@@ -6,10 +6,10 @@
 <section class="hero">
     <h1>Обратная связь</h1>
     <p>Оставьте замечание о меню или работе сервиса. Укажите почту, если ждёте ответа.</p>
-    <form method="post" class="sale-form">
+    <form method="post" class="entry-form compact-form">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Отправить обращение</button>
+        <button type="submit" class="primary-button">Отправить обращение</button>
     </form>
 </section>
 {% endblock %}

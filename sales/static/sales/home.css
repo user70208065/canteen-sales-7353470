@@ -175,6 +175,7 @@ a,
     font-weight: 650;
 }
 
+.entry-form textarea,
 .entry-form select,
 .entry-form input:not([type="hidden"]) {
     width: min(100%, 24rem);
@@ -242,4 +243,71 @@ a,
     font-size: 1.6rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+}
+
+.layout {
+    overflow-wrap: anywhere;
+}
+
+.compact-form {
+    padding-inline: 0;
+}
+
+.entry-form textarea {
+    display: block;
+    min-height: 7rem;
+    resize: vertical;
+}
+
+.entry-form input[type="file"] {
+    max-width: 100%;
+    padding-inline: 0.35rem;
+}
+
+.table-scroll table {
+    min-width: 26rem;
+}
+
+@media (max-width: 38rem) {
+    .layout {
+        width: calc(100% - 1.5rem);
+        padding-block: 1.25rem 2rem;
+    }
+
+    .site-nav {
+        gap: 0.2rem 0.85rem;
+    }
+
+    .site-nav a,
+    .site-nav .text-button {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+    }
+
+    .entry-form,
+    .menu-heading {
+        padding: 0.9rem;
+    }
+
+    .compact-form {
+        padding-inline: 0;
+    }
+
+    .entry-form select,
+    .entry-form textarea,
+    .entry-form input:not([type="hidden"]),
+    .primary-button {
+        width: 100%;
+        min-height: 2.75rem;
+    }
+
+    th,
+    td {
+        padding: 0.65rem 0.6rem;
+    }
+
+    .report-downloads {
+        gap: 0.55rem 1rem;
+    }
 }
