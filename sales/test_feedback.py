@@ -1,7 +1,9 @@
+from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
 
 from .models import Feedback
+from .roles import ADMIN, configure_role_groups
 
 
 class PublicFeedbackTests(TestCase):
@@ -28,3 +30,22 @@ class PublicFeedbackTests(TestCase):
         )
         self.assertEqual(set(response.context["form"].errors), {"name", "email", "message"})
         self.assertFalse(Feedback.objects.exists())
+
+
+class FeedbackAdministrationTests(TestCase):
+    def test_administrator_can_filter_and_resolve_feedback_without_editing_message(self):
+        profile = get_user_model().objects.create_user(username="feedback-admin", is_staff=True)
+        profile.groups.add(configure_role_groups()[ADMIN])
+        self.client.force_login(profile)
+        feedback = Feedback.objects.create(name="Учебный автор", message="Сообщение")
+        listing = reverse("admin:sales_feedback_changelist")
+        self.assertContains(self.client.get(listing, {"status__exact": "new"}), "Учебный автор")
+        response = self.client.post(
+            reverse("admin:sales_feedback_change", args=[feedback.pk]),
+            {"status": Feedback.Status.RESOLVED, "message": "Удалённый текст", "_save": "1"},
+        )
+        self.assertRedirects(response, listing)
+        feedback.refresh_from_db()
+        self.assertEqual(feedback.status, Feedback.Status.RESOLVED)
+        self.assertEqual(feedback.message, "Сообщение")
+        self.assertNotContains(self.client.get(listing, {"status__exact": "new"}), "Учебный автор")

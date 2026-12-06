@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, Product, StockBalance, StockMovement
+from .models import Category, Feedback, Product, StockBalance, StockMovement
 
 
 admin.site.site_header = "Администрирование столовой"
@@ -54,3 +54,17 @@ class StockMovementAdmin(ReadOnlyStockAdmin):
     list_filter = ("kind", "product__category", "created_at")
     search_fields = ("product__name", "received_by__username")
     date_hierarchy = "created_at"
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "name", "status")
+    readonly_fields = ("created_at", "name", "email", "message")
+    list_filter = ("status", "created_at")
+    search_fields = ("name", "message")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

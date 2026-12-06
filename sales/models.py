@@ -38,10 +38,16 @@ class Category(models.Model):
 
 
 class Feedback(models.Model):
+    class Status(models.TextChoices):
+        NEW = "new", "Новое"
+        REVIEWING = "reviewing", "В работе"
+        RESOLVED = "resolved", "Закрыто"
+
     name = models.CharField("имя", max_length=100)
     email = models.EmailField("электронная почта для ответа", blank=True)
     message = models.CharField("сообщение", max_length=2000)
     created_at = models.DateTimeField("получено", auto_now_add=True, db_index=True)
+    status = models.CharField("статус", max_length=9, choices=Status, default=Status.NEW)
 
     class Meta:
         ordering = ["-created_at", "-pk"]
