@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 if DEBUG:
@@ -41,12 +43,16 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+if not DEBUG:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+
 ROOT_URLCONF = "canteen.urls"
 WSGI_APPLICATION = "canteen.wsgi.application"
 
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -58,8 +64,6 @@ TEMPLATES = [
         },
     },
 ]
-
-BASE_DIR = Path(__file__).resolve().parent.parent
 
 if "POSTGRES_DB" in os.environ:
     DATABASES = {
@@ -85,6 +89,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LANGUAGE_CODE = "ru"
 TIME_ZONE = "Europe/Moscow"
 STATIC_URL = "/static/"
+STATIC_ROOT = Path(os.environ.get("CANTEEN_STATIC_ROOT", BASE_DIR / "staticfiles"))
+if not DEBUG:
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
 MEDIA_ROOT = BASE_DIR / "media"
 
 LOGIN_URL = "login"

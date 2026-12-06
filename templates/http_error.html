@@ -1,0 +1,19 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} · Учёт продаж столовой</title>
+    <link rel="stylesheet" href="{% static 'sales/home.css' %}">
+</head>
+<body>
+    <main class="layout">
+        <header class="intro">
+            <h1>{% block heading %}{% endblock %}</h1>
+            <p>{% block description %}{% endblock %}</p>
+        </header>
+        <a href="{% url 'home' %}">Вернуться в меню столовой</a>
+    </main>
+</body>
+</html>
