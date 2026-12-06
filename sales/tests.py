@@ -16,6 +16,7 @@ from sales.services import register_sale
 
 class HomePageTests(TestCase):
     def test_home_page_shows_demo_menu(self):
+        call_command("seed_demo", stdout=StringIO())
         response = self.client.get(reverse("home"))
 
         self.assertEqual(response.status_code, 200)
@@ -23,6 +24,19 @@ class HomePageTests(TestCase):
         self.assertContains(response, "Учёт продаж столовой")
         self.assertContains(response, "Гречка с куриной котлетой")
         self.assertContains(response, "175&nbsp;₽")
+
+    def test_home_page_reflects_price_changes_and_hides_inactive_items(self):
+        category = Category.objects.create(name="Напитки")
+        active = Product.objects.create(category=category, name="Морс", price=Decimal("60.50"))
+        Product.objects.create(category=category, name="Закрытая позиция", price=5, is_active=False)
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Морс")
+        self.assertContains(response, "60,50&nbsp;₽")
+        self.assertNotContains(response, "Закрытая позиция")
+
+        active.is_active = False
+        active.save(update_fields=["is_active"])
+        self.assertContains(self.client.get(reverse("home")), "В меню пока нет доступных позиций.")
 
 
 class SalesSchemaTests(TestCase):

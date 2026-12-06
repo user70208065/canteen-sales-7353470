@@ -6,7 +6,6 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
-from .demo_data import DEMO_MENU
 from .forms import SaleRegistrationForm, StaffProfileForm, StockReceiptForm
 from .models import Product, Sale, StaffProfile, StockMovement
 from .services import receive_stock, register_sale
@@ -14,7 +13,8 @@ from .services import receive_stock, register_sale
 
 @require_safe
 def home(request):
-    return render(request, "sales/home.html", {"menu_items": DEMO_MENU})
+    items = Product.objects.filter(is_active=True).select_related("category")
+    return render(request, "sales/home.html", {"menu_items": items})
 
 
 @require_safe

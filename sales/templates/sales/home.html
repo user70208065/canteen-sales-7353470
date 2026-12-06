@@ -2,7 +2,7 @@
 
 {% block content %}
 <header class="intro">
-    <p class="organization">Столовая ООО «А»</p>
+    <p class="organization">{{ canteen_settings.name }}</p>
     <h1>Учёт продаж столовой</h1>
 </header>
 
@@ -25,7 +25,11 @@
                     <span class="dish">{{ item.name }}</span>
                     <span class="category">{{ item.category }}</span>
                 </th>
-                <td class="price">{{ item.price }}&nbsp;₽</td>
+            <td class="price">{{ item.price|floatformat:"-2" }}&nbsp;₽</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">В меню пока нет доступных позиций.</td>
             </tr>
             {% endfor %}
         </tbody>
