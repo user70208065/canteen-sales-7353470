@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, Product
+from .models import Category, Product, StockBalance, StockMovement
 
 
 admin.site.site_header = "Администрирование столовой"
@@ -26,3 +26,31 @@ class ProductAdmin(admin.ModelAdmin):
     def stock_quantity(self, product):
         balance = getattr(product, "stock_balance", None)
         return balance.quantity if balance else 0
+
+
+class ReadOnlyStockAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(StockBalance)
+class StockBalanceAdmin(ReadOnlyStockAdmin):
+    list_display = ("product", "quantity")
+    list_select_related = ("product", "product__category")
+    list_filter = ("product__category",)
+    search_fields = ("product__name",)
+
+
+@admin.register(StockMovement)
+class StockMovementAdmin(ReadOnlyStockAdmin):
+    list_display = ("created_at", "kind", "product", "quantity", "received_by")
+    list_select_related = ("product", "received_by")
+    list_filter = ("kind", "product__category", "created_at")
+    search_fields = ("product__name", "received_by__username")
+    date_hierarchy = "created_at"

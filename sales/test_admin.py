@@ -1,4 +1,5 @@
 from decimal import Decimal
+from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -6,6 +7,7 @@ from django.urls import reverse
 
 from .models import Category, Product, StockBalance
 from .roles import ADMIN, MANAGER, configure_role_groups
+from .services import receive_stock
 
 
 class CatalogAdminTests(TestCase):
@@ -87,3 +89,20 @@ class CatalogAdminTests(TestCase):
         self.assertContains(response, "Остаток порций")
         self.assertContains(response, '<td class="field-stock_quantity">18</td>', html=True)
         self.assertContains(response, '<td class="field-stock_quantity">0</td>', html=True)
+
+    def test_stock_admin_is_searchable_and_read_only(self):
+        category = Category.objects.create(name="Супы")
+        product = Product.objects.create(category=category, name="Учебный борщ", price="95.00")
+        movement = receive_stock(
+            request_id=uuid4(), product_id=product.pk, quantity=7, employee=self.manager
+        )
+        url = reverse("admin:sales_stockmovement_changelist")
+        self.client.force_login(self.administrator)
+        self.assertContains(self.client.get(url, {"q": "борщ"}), "Учебный борщ")
+        self.assertNotContains(self.client.get(url, {"kind__exact": "sale"}), "Учебный борщ")
+        change = reverse("admin:sales_stockmovement_change", args=[movement.pk])
+        self.assertEqual(self.client.post(change, {"quantity": 200}).status_code, 403)
+        self.assertEqual(StockBalance.objects.get(product=product).quantity, 7)
+        self.client.force_login(self.manager)
+        response = self.client.get(url)
+        self.assertRedirects(response, f"{reverse('admin:login')}?next={url}")

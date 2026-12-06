@@ -12,7 +12,7 @@ TEAM_SALES_READ = SALES_READ | {"view_all_sales"}
 STOCK_RECEIPT = {"add_stockmovement", "view_stockmovement"}
 ROLE_PERMISSIONS = {
     ADMIN: CATALOG_READ | TEAM_SALES_READ | STOCK_RECEIPT | {
-        "add_category", "change_category", "add_product", "change_product",
+        "add_category", "change_category", "add_product", "change_product", "view_stockbalance",
     },
     MANAGER: CATALOG_READ | TEAM_SALES_READ | STOCK_RECEIPT,
     CASHIER: CATALOG_READ | SALES_READ | {"add_sale"},
