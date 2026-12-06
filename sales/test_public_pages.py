@@ -1,9 +1,11 @@
 from decimal import Decimal
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
 from .models import CanteenSettings, Category, Product, StockBalance
+from .roles import ADMIN, configure_role_groups
 
 
 class ProductPageTests(TestCase):
@@ -88,3 +90,21 @@ class PublicInformationTests(TestCase):
         self.assertContains(response, "Борщ")
         self.assertNotContains(response, "Уха")
         self.assertNotContains(response, "Рассольник")
+
+    def test_breadcrumbs_identify_product_profile_and_administration_location(self):
+        category = Category.objects.create(name="Напитки")
+        product = Product.objects.create(category=category, name="Морс", price=50)
+        page = self.client.get(reverse("menu_product", args=[product.pk]))
+        self.assertContains(page, 'aria-label="Путь к странице"')
+        self.assertContains(page, '<span aria-current="page">Морс</span>', html=True)
+        path = reverse("menu_category", args=[category.pk])
+        self.assertContains(page, f'<a href="{path}">Напитки</a>', html=True)
+
+        account = get_user_model().objects.create_user(username="crumb-admin", is_staff=True)
+        account.groups.add(configure_role_groups()[ADMIN])
+        self.client.force_login(account)
+        profile = self.client.get(reverse("account_profile"))
+        self.assertContains(profile, '<span aria-current="page">Профиль</span>', html=True)
+        self.assertContains(profile, reverse("account_home"))
+        admin_page = self.client.get(reverse("admin:sales_category_changelist"))
+        self.assertContains(admin_page, 'class="breadcrumbs"')

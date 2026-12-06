@@ -1,0 +1,15 @@
+{% if crumbs %}
+<nav class="breadcrumbs" aria-label="Путь к странице">
+    <ol>
+        {% for crumb in crumbs %}
+        <li>
+            {% if crumb.url %}
+            <a href="{{ crumb.url }}">{{ crumb.label }}</a>
+            {% else %}
+            <span aria-current="page">{{ crumb.label }}</span>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+</nav>
+{% endif %}

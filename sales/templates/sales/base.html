@@ -1,4 +1,4 @@
-{% load static %}
+{% load static navigation %}
 <!doctype html>
 <html lang="ru">
 <head>
@@ -42,6 +42,7 @@
             </nav>
             {% endif %}
         </header>
+        {% breadcrumbs %}
         {% block content %}{% endblock %}
         <footer class="site-footer">
             <p>{{ canteen_settings.name }}</p>
