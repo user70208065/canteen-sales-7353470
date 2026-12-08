@@ -32,14 +32,18 @@
 
 .screen .brand {
     flex: 0 1 auto;
-    margin: 0;
     color: var(--nav-text);
     font-size: 0.925rem;
+    font-weight: 750;
     letter-spacing: -0.015em;
 }
 
 .screen .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 0.15rem 0.75rem;
+    margin: 0;
     font-size: 0.8125rem;
 }
 
@@ -67,11 +71,8 @@
 
 .screen .site-nav-account {
     flex-basis: 100%;
-    margin: 0;
-    padding: 0.25rem 0 0;
+    padding-top: 0.25rem;
     border-top: 1px solid var(--nav-border);
-    border-radius: 0;
-    background: transparent;
 }
 
 .screen .site-nav-account form {
@@ -129,6 +130,10 @@
     margin-top: 0.3rem;
     color: var(--muted);
     font-size: 0.875rem;
+}
+
+.sale-registration-form {
+    max-width: 27rem;
 }
 
 .screen .menu-intro {

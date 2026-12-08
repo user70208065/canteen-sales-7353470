@@ -138,24 +138,6 @@ td.price {
     font-family: var(--number-font);
 }
 
-.site-nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1.25rem;
-    margin: 0;
-}
-
-.site-header {
-    margin-bottom: 2rem;
-}
-
-.site-nav-account {
-    margin-top: 0.75rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--border);
-}
-
 .breadcrumbs {
     margin-bottom: 1rem;
     color: var(--muted);
@@ -299,17 +281,6 @@ a,
         padding-block: 1.25rem 2rem;
     }
 
-    .site-nav {
-        gap: 0.2rem 0.85rem;
-    }
-
-    .site-nav a,
-    .site-nav .text-button {
-        display: inline-flex;
-        min-height: 2.75rem;
-        align-items: center;
-    }
-
     .entry-form,
     .menu-heading {
         padding: 0.9rem;
@@ -358,10 +329,6 @@ a,
 }
 
 .layout { width: min(100% - 2rem, 66rem); padding-block: 1.4rem 3rem; }
-.brand { font-size: 1.15rem; font-weight: 750; margin-bottom: 1rem; }
-.site-header { border-bottom: 1px solid var(--border); padding-bottom: .9rem; margin-bottom: 1.25rem; }
-.site-nav a { font-weight: 560; text-decoration-thickness: 1px; text-underline-offset: .2rem; }
-.site-nav-account { background: var(--tint); border: 0; border-radius: .55rem; padding: .6rem .85rem; }
 .intro { margin: 1.25rem 0 1.5rem; }
 h1 { max-width: 25ch; font-size: clamp(1.9rem, 4vw, 3rem); }
 .menu-heading { background: var(--tint); }
