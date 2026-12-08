@@ -13,7 +13,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_safe
 
 from .models import MAX_QUANTITY, Product
-from .services import SaleRequestConflict, register_receipt
+from .services import PriceChanged, SaleRequestConflict, register_receipt
 
 
 POS_PERMISSIONS = ("sales.add_sale", "sales.view_sale")
@@ -48,6 +48,7 @@ def parse_receipt(raw):
         raise ValidationError(f"В чеке должно быть от 1 до {MAX_RECEIPT_ITEMS} разных позиций.")
 
     items = {}
+    prices = {}
     for line in lines:
         if not isinstance(line, dict):
             raise ValidationError("Каждой строке нужны номер позиции и количество порций.")
@@ -59,7 +60,12 @@ def parse_receipt(raw):
         if product_id in items:
             raise ValidationError("Укажите каждую позицию чека один раз.")
         items[product_id] = quantity
-    return receipt_id, items
+        if "unit_price_cents" in line:
+            price = line["unit_price_cents"]
+            if type(price) is not int or not 0 <= price <= 9999999999:
+                raise ValidationError("Цена позиции должна быть указана в копейках.")
+            prices[product_id] = price
+    return receipt_id, items, prices
 
 
 def error_response(message, status, *, headers=None):
@@ -91,10 +97,14 @@ def receive_receipt(request):
         return error_response("Чек превышает допустимый размер.", 413)
 
     try:
-        receipt_id, items = parse_receipt(raw)
+        receipt_id, items, prices = parse_receipt(raw)
         sale, created = register_receipt(
             request_id=uuid5(RECEIPT_NAMESPACE, str(receipt_id)), items=items, cashier=cashier,
+            quoted_prices=prices,
         )
+    except PriceChanged as error:
+        return JsonResponse({"error": error.messages[0], "code": "price_changed",
+                             "unit_prices_cents": error.prices}, status=409)
     except SaleRequestConflict:
         return error_response("Этот номер чека уже использован для другой продажи.", 409)
     except Product.DoesNotExist:

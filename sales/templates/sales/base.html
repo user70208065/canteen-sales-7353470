@@ -50,10 +50,7 @@
             {% block content %}{% endblock %}
         </main>
         <footer class="site-footer">
-            <p>{{ canteen_settings.name }}</p>
-            {% if canteen_settings.author_name %}
-            <p>Автор веб-сервиса: {{ canteen_settings.author_name }}</p>
-            {% endif %}
+            {% include "sales/footer_details.html" %}
         </footer>
     </div>
 </body>

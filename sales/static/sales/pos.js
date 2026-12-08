@@ -13,7 +13,8 @@ let acknowledged = false;
 
 function selection() {
     return fields.filter(field => Number(field.value) > 0).map(field => ({
-        product_id: Number(field.dataset.product), quantity: Number(field.value)
+        product_id: Number(field.dataset.product), quantity: Number(field.value),
+        unit_price_cents: Math.round(Number(field.dataset.price) * 100)
     }));
 }
 function redraw() {
@@ -37,6 +38,10 @@ function redraw() {
     send.disabled = busy || (!receipt && !selection().length);
 }
 function lockFields() { fields.forEach(field => { field.readOnly = true; }); }
+function displayPrice(field, cents) {
+    field.dataset.price = (cents / 100).toFixed(2);
+    field.closest(".pos-row").querySelector(".unit-price").textContent = format.format(cents / 100);
+}
 function savePending() { sessionStorage.setItem(storageKey, JSON.stringify(receipt)); }
 try {
     receipt = JSON.parse(sessionStorage.getItem(storageKey));
@@ -44,6 +49,7 @@ try {
         for (const field of fields) {
             const line = receipt.items.find(item => item.product_id === Number(field.dataset.product));
             field.value = line ? line.quantity : 0;
+            if (line && Number.isInteger(line.unit_price_cents)) displayPrice(field, line.unit_price_cents);
         }
         lockFields();
         result.textContent = "Сохранён отправленный чек. Повторите отправку, чтобы узнать результат.";
@@ -69,6 +75,7 @@ form.addEventListener("submit", async event => {
     busy = true;
     redraw();
     result.textContent = "Чек отправляется…";
+    let actionLabel = "Повторить отправку";
     try {
         const response = await fetch(form.dataset.url, {
             method: "POST", credentials: "omit",
@@ -82,6 +89,16 @@ form.addEventListener("submit", async event => {
             link.href = body.sale_url;
             link.hidden = false;
             next.hidden = false;
+        } else if (body.code === "price_changed") {
+            for (const field of fields) {
+                const cents = body.unit_prices_cents[field.dataset.product];
+                if (Number.isInteger(cents)) displayPrice(field, cents);
+                field.readOnly = false;
+            }
+            receipt = null;
+            try { sessionStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ }
+            result.textContent = body.error;
+            actionLabel = "Подтвердить новую сумму";
         } else {
             result.textContent = body.error || "Сайт вернул ошибку. Повторите отправку.";
             if ([400,403,409,413,415].includes(response.status) && !acknowledged) next.hidden = false;
@@ -90,7 +107,7 @@ form.addEventListener("submit", async event => {
         result.textContent = "Связь прервалась. Повторите отправку этого же чека.";
     } finally {
         busy = false;
-        send.textContent = "Повторить отправку";
+        send.textContent = actionLabel;
         redraw();
     }
 });

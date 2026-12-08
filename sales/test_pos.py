@@ -28,8 +28,8 @@ class ReceiptIntegrationTests(TestCase):
 
     def receipt(self):
         return {"receipt_id": str(uuid4()), "items": [
-            {"product_id": self.soup.pk, "quantity": 2},
-            {"product_id": self.tea.pk, "quantity": 1},
+            {"product_id": self.soup.pk, "quantity": 2, "unit_price_cents": 8550},
+            {"product_id": self.tea.pk, "quantity": 1, "unit_price_cents": 2500},
         ]}
 
     def send(self, payload, user):
@@ -70,6 +70,28 @@ class ReceiptIntegrationTests(TestCase):
         self.assertEqual(self.balances(), {self.soup.pk: 4, self.tea.pk: 4})
         self.assertFalse(Sale.objects.exists())
         self.assertFalse(StockMovement.objects.exists())
+
+    def test_price_change_requires_confirmation_for_the_whole_receipt(self):
+        payload = self.receipt()
+        Product.objects.filter(pk=self.soup.pk).update(price="95.50")
+        response = self.send(payload, self.cashier)
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["unit_prices_cents"][str(self.soup.pk)], 9550)
+        self.assertEqual(self.balances(), {self.soup.pk: 4, self.tea.pk: 4})
+        self.assertFalse(Sale.objects.exists())
+        self.assertFalse(StockMovement.objects.exists())
+        payload["items"][0]["unit_price_cents"] = 9550
+        accepted = self.send(payload, self.cashier)
+        self.assertEqual(accepted.status_code, 201)
+        self.assertEqual(accepted.json()["total"], "216.00")
+        Product.objects.filter(pk=self.soup.pk).update(price="100.00")
+        for line in payload["items"]:
+            del line["unit_price_cents"]
+        replay = self.send(payload, self.cashier)
+        self.assertEqual(replay.json()["total"], "216.00")
+        self.assertEqual(replay.status_code, 200)
+        payload["receipt_id"] = str(uuid4())
+        self.assertEqual(self.send(payload, self.cashier).status_code, 409)
 
     def test_access_and_request_validation(self):
         payload = self.receipt()

@@ -28,6 +28,7 @@ class SaleProductSelect(forms.Select):
 
 
 class SaleRegistrationForm(ProductQuantityForm):
+    quoted_cents = forms.IntegerField(required=False, min_value=0, widget=forms.HiddenInput)
     product = forms.ModelChoiceField(
         queryset=Product.objects.filter(is_active=True).select_related("stock_balance"),
         label="Позиция меню", empty_label="Выберите блюдо или напиток", widget=SaleProductSelect,

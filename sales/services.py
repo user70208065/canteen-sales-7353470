@@ -10,6 +10,12 @@ class SaleRequestConflict(ValidationError):
     pass
 
 
+class PriceChanged(ValidationError):
+    def __init__(self, prices):
+        self.prices = prices
+        super().__init__("Цена изменилась. Сверьте сумму и подтвердите продажу ещё раз.")
+
+
 @transaction.atomic
 def receive_stock(*, request_id, product_id, quantity, employee):
     if not 1 <= quantity <= MAX_QUANTITY:
@@ -35,15 +41,16 @@ def receive_stock(*, request_id, product_id, quantity, employee):
     return movement
 
 
-def register_sale(*, request_id, product_id, quantity, cashier=None):
+def register_sale(*, request_id, product_id, quantity, cashier=None, quoted_cents=None):
     sale, _ = register_receipt(
         request_id=request_id, items={product_id: quantity}, cashier=cashier,
+        quoted_prices={product_id: quoted_cents} if quoted_cents is not None else None,
     )
     return sale
 
 
 @transaction.atomic
-def register_receipt(*, request_id, items, cashier):
+def register_receipt(*, request_id, items, cashier, quoted_prices=None):
     if not items or any(not 1 <= quantity <= MAX_QUANTITY for quantity in items.values()):
         raise ValidationError("Укажите допустимое количество порций.")
     sale, created = Sale.objects.get_or_create(
@@ -59,6 +66,9 @@ def register_receipt(*, request_id, items, cashier):
     products = list(Product.objects.select_for_update().filter(pk__in=items, is_active=True).order_by("pk"))
     if len(products) != len(items):
         raise Product.DoesNotExist
+    current_prices = {product.pk: int(product.price * 100) for product in products}
+    if quoted_prices is not None and quoted_prices != current_prices:
+        raise PriceChanged(current_prices)
     balances = {
         balance.product_id: balance
         for balance in StockBalance.objects.select_for_update().filter(product_id__in=items).order_by("product_id")

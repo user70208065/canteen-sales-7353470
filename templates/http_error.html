@@ -9,11 +9,15 @@
 </head>
 <body>
     <main class="layout">
+        <nav class="breadcrumbs" aria-label="Путь к странице">
+            <ol><li><a href="{% url 'home' %}">Главная</a></li><li aria-current="page">{% block error_name %}Ошибка{% endblock %}</li></ol>
+        </nav>
         <header class="intro">
             <h1>{% block heading %}{% endblock %}</h1>
             <p>{% block description %}{% endblock %}</p>
         </header>
         <a href="{% url 'home' %}">Вернуться в меню столовой</a>
+        <footer class="site-footer">{% include "sales/footer_details.html" %}</footer>
     </main>
 </body>
 </html>

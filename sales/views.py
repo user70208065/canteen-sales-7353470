@@ -165,6 +165,7 @@ def sale_register(request):
         if form.is_valid():
             try:
                 sale = register_sale(
+                    quoted_cents=form.cleaned_data["quoted_cents"],
                     request_id=form.cleaned_data["request_id"],
                     product_id=form.cleaned_data["product"].pk,
                     quantity=form.cleaned_data["quantity"],

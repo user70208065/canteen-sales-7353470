@@ -8,7 +8,7 @@
     <header class="menu-heading"><h2 id="catalog-title">Меню кассы</h2><p>Укажите количество порций для чека.</p></header>
     {% for product in products %}
     <div class="pos-row">
-      <label for="qty-{{ product.pk }}"><strong>{{ product.name }}</strong><small>{{ product.category.name }} · {{ product.price|floatformat:2 }} ₽</small></label>
+      <label for="qty-{{ product.pk }}"><strong>{{ product.name }}</strong><small>{{ product.category.name }} · <span class="unit-price">{{ product.price|floatformat:2 }} ₽</span></small></label>
       <small class="stock-label">Остаток <b>{{ product.stock_balance.quantity|default:0 }}</b></small>
       <input id="qty-{{ product.pk }}" type="number" aria-label="Порций — {{ product.name }}" min="0" max="{{ max_quantity|unlocalize }}" value="0" step="1" inputmode="numeric" data-product="{{ product.pk }}" data-name="{{ product.name }}" data-price="{{ product.price|unlocalize }}" {% if not product.stock_balance.quantity %}disabled{% endif %}>
     </div>

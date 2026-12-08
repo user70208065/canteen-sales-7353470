@@ -9,7 +9,7 @@ from .roles import ADMIN, configure_role_groups
 class CanteenSettingsTests(TestCase):
     def test_administrator_sets_author_in_the_public_footer(self):
         path = reverse("home")
-        self.assertNotContains(self.client.get(path), "Автор веб-сервиса")
+        self.assertContains(self.client.get(path), "Писанов Павел Сергеевич")
         administrator = get_user_model().objects.create_user(username="settings-admin", is_staff=True)
         administrator.groups.add(configure_role_groups()[ADMIN])
         self.client.force_login(administrator)
