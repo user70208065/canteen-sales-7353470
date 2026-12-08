@@ -1,0 +1,13 @@
+{% regroup menu_items by category as menu_groups %}
+<nav class="menu-navigation" aria-label="Разделы меню">
+    <a href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>Все блюда</a>
+    <a href="{% url 'menu_categories' %}"{% if request.resolver_match.url_name == 'menu_categories' %} aria-current="page"{% endif %}>Категории</a>
+    <a href="{% url 'menu_available' %}"{% if request.resolver_match.url_name == 'menu_available' %} aria-current="page"{% endif %}>В наличии</a>
+    {% if selected_category %}
+    <a href="{% url 'menu_category' selected_category.pk %}" aria-current="page">{{ selected_category.name }}</a>
+    {% else %}
+    {% for group in menu_groups %}
+    <a href="{% url 'menu_category' group.grouper.pk %}">{{ group.grouper.name }}</a>
+    {% endfor %}
+    {% endif %}
+</nav>

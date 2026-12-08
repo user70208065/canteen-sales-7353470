@@ -1,16 +1,11 @@
-{% extends "sales/base.html" %}
+{% extends "sales/workspace_base.html" %}
 
 {% block content %}
-<header class="intro">
-    <p class="organization">{{ canteen_settings.name }}</p>
-    <h1>Учёт продаж столовой</h1>
+<header class="intro menu-intro">
+    <h1 id="menu-title">Учебное меню</h1>
+    <p>Демонстрационные позиции и цены за порцию.</p>
 </header>
 
-<section class="menu" aria-labelledby="menu-title">
-    <div class="menu-heading">
-        <h2 id="menu-title">Учебное меню</h2>
-        <p>Демонстрационные позиции и цены за порцию.</p>
-    </div>
-    {% include "sales/menu_table.html" %}
-</section>
+{% include "sales/menu_navigation.html" %}
+{% include "sales/menu_cards.html" %}
 {% endblock %}

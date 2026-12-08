@@ -1,23 +1,29 @@
-{% extends "sales/base.html" %}
+{% extends "sales/workspace_base.html" %}
 
 {% block title %}Личный кабинет · Столовая ООО «А»{% endblock %}
-
 {% block content %}
-<section class="intro">
+<header class="intro">
     <h1>Личный кабинет</h1>
     <p>Вы вошли как {% if profile %}{{ profile.display_name }}{% else %}{{ user.get_short_name|default:user.username }}{% endif %}.</p>
-</section>
-<section class="account-actions" aria-label="Рабочие разделы">
-    <div class="menu entry-form">
-        <h2>{% if perms.sales.view_all_sales %}Продажи столовой сегодня{% else %}Мои продажи сегодня{% endif %}</h2>
+</header>
+<section class="menu account-overview" aria-labelledby="account-sales">
+    <div>
+        <h2 id="account-sales">{% if perms.sales.view_all_sales %}Продажи столовой сегодня{% else %}Мои продажи сегодня{% endif %}</h2>
         <p class="account-total">{{ sales_today }}</p>
-        <p><a href="{% url 'sale_history' %}">Открыть историю</a></p>
-        <p><a href="{% url 'sale_report' %}">Отчёт о продажах</a></p>
+    </div>
+    <div class="account-shortcuts">
         {% if perms.sales.add_sale %}
-        <a href="{% url 'sale_register' %}">Зарегистрировать продажу</a>
-        <p><a class="action-link" href="{% url 'pos_emulator' %}">Открыть учебную кассу</a></p>
+        <a class="action-link" href="{% url 'pos_emulator' %}">Открыть учебную кассу</a>
+        {% endif %}
+        <a class="secondary-action" href="{% url 'sale_history' %}">Открыть историю</a>
+        <a class="secondary-action" href="{% url 'sale_report' %}">Отчёт о продажах</a>
+        {% if perms.sales.add_sale %}
+        <a class="secondary-action" href="{% url 'sale_register' %}">Зарегистрировать продажу</a>
         {% endif %}
     </div>
+</section>
+
+<section class="account-actions" aria-label="Рабочие разделы">
     {% if perms.sales.view_stockbalance %}
     <div class="menu entry-form">
         <h2>Остатки</h2>
@@ -47,7 +53,7 @@
     {% endif %}
     <div class="menu entry-form">
         <h2>Профиль</h2>
-        <a href="{% url 'account_profile' %}">Изменить профиль</a>
+        <p><a href="{% url 'account_profile' %}">Изменить профиль</a></p>
     </div>
 </section>
 {% endblock %}

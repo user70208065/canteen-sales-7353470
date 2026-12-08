@@ -6,8 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Учёт продаж столовой{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'sales/home.css' %}">
+    {% block page_styles %}{% endblock %}
 </head>
-<body>
+<body{% block body_class %}{% endblock %}>
     <div class="layout">
         <a class="skip-link" href="#main-content">К основному содержанию</a>
         <header class="site-header">

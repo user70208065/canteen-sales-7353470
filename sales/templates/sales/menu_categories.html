@@ -1,22 +1,23 @@
-{% extends "sales/base.html" %}
+{% extends "sales/workspace_base.html" %}
 
 {% block title %}Категории блюд · {{ canteen_settings.name }}{% endblock %}
-
 {% block content %}
-<section class="intro">
-    <h1>Категории блюд</h1>
+<header class="intro menu-intro">
+    <h1 id="menu-title">Категории блюд</h1>
     <p>Выберите категорию, чтобы посмотреть блюда и цены.</p>
-</section>
-<section class="menu entry-form" aria-label="Список категорий">
-    <ul>
-        {% for category in categories %}
-        <li>
-            <a href="{% url 'menu_category' category.pk %}">{{ category.name }}</a>
-            <span class="category">Позиций доступно: {{ category.active_items }}</span>
-        </li>
-        {% empty %}
-        <li>Категории пока не добавлены.</li>
-        {% endfor %}
-    </ul>
-</section>
+</header>
+
+{% include "sales/menu_navigation.html" %}
+<ul class="dish-grid" aria-labelledby="menu-title">
+    {% for category in categories %}
+    <li>
+        <a class="dish-card" href="{% url 'menu_category' category.pk %}">
+            <strong class="dish-name">{{ category.name }}</strong>
+            <span class="dish-category stock-value">Позиций доступно: {{ category.active_items }}</span>
+        </a>
+    </li>
+    {% empty %}
+    <li class="menu entry-form">Категории пока не добавлены.</li>
+    {% endfor %}
+</ul>
 {% endblock %}

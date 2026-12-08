@@ -1,4 +1,4 @@
-{% extends "sales/base.html" %}
+{% extends "sales/workspace_base.html" %}
 
 {% block title %}Отчёт о продажах · {{ canteen_settings.name }}{% endblock %}
 
@@ -7,13 +7,17 @@
     <h1>Отчёт о продажах</h1>
     <p>{% if perms.sales.view_all_sales %}Продажи столовой{% else %}Ваши продажи{% endif %} за выбранный период.</p>
 </section>
-<section class="menu" aria-label="Период и общие итоги">
-    {% include "sales/period_filter.html" %}
+<section class="menu report-summary" aria-label="Период и общие итоги">
+    <div class="report-period">
+        {% include "sales/period_filter.html" %}
+        {% if summary %}
+        <ul class="report-downloads" aria-label="Экспорт отчёта">
+            <li><a class="secondary-action" href="{% url 'sale_report_xlsx' %}?{{ export_query }}">Скачать XLSX</a></li>
+            <li><a class="secondary-action" href="{% url 'sale_report_docx' %}?{{ export_query }}">Скачать DOCX</a></li>
+        </ul>
+        {% endif %}
+    </div>
     {% if summary %}
-    <ul class="entry-form report-downloads">
-        <li><a href="{% url 'sale_report_xlsx' %}?{{ export_query }}">Скачать XLSX</a></li>
-        <li><a href="{% url 'sale_report_docx' %}?{{ export_query }}">Скачать DOCX</a></li>
-    </ul>
     <dl class="report-metrics">
         <div><dt>Чеков</dt><dd>{{ summary.sale_count }}</dd></div>
         <div><dt>Порций</dt><dd>{{ summary.quantity }}</dd></div>
