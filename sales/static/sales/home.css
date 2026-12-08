@@ -1,8 +1,41 @@
+@font-face {
+    font-family: "Golos Text";
+    src: url("GolosText.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+}
+
 :root {
+    --surface: #fffdf9;
+    --canvas: #f7f1e9;
+    --tint: #f2e2d7;
+    --border: #e3d5c9;
+    --ink: #202b3e;
+    --muted: #525b6b;
+    --accent: #a23e2c;
+    --accent-hover: #7b2d20;
+    --hover-border: #c7a893;
+    --selected-border: #bd826e;
+    --hover-surface: #fcf3eb;
+    --control-border: #b4a195;
+    --neutral-surface: #f2eae2;
+    --nav-surface: #253047;
+    --nav-text: #fff6eb;
+    --nav-muted: #eee0d2;
+    --nav-border: #596478;
+    --focus: #365f8c;
+    --success-surface: #eaf1ec;
+    --success-ink: #27543e;
+    --price-surface: #fff0d7;
+    --price-ink: #754508;
+    --error-surface: #fae8e5;
+    --error-ink: #8f302b;
+    --number-font: ui-monospace, Consolas, monospace;
     color-scheme: light;
-    font-family: system-ui, sans-serif;
-    background: #f2f5ef;
-    color: #18281e;
+    font-family: "Golos Text", system-ui, sans-serif;
+    background: var(--canvas);
+    color: var(--ink);
 }
 
 * {
@@ -25,7 +58,7 @@ body {
 
 .organization {
     margin: 0 0 0.75rem;
-    color: #3d634b;
+    color: var(--accent-hover);
     font-weight: 650;
 }
 
@@ -39,14 +72,14 @@ h1 {
 
 .menu {
     overflow: hidden;
-    border: 1px solid #d4dfd3;
+    border: 1px solid var(--border);
     border-radius: 1rem;
-    background: #fff;
+    background: var(--surface);
 }
 
 .menu-heading {
     padding: 1.25rem;
-    background: #e7f0e6;
+    background: var(--tint);
 }
 
 .menu-heading h2,
@@ -56,7 +89,7 @@ h1 {
 
 .menu-heading p {
     margin-top: 0.25rem;
-    color: #3e5948;
+    color: var(--muted);
 }
 
 table {
@@ -71,12 +104,12 @@ table {
 th,
 td {
     padding: 0.85rem 1.25rem;
-    border-bottom: 1px solid #e4eae2;
+    border-bottom: 1px solid var(--border);
     text-align: left;
 }
 
 thead {
-    color: #3e5948;
+    color: var(--muted);
     font-size: 0.875rem;
 }
 
@@ -91,7 +124,7 @@ tbody tr:last-child > * {
 
 .category {
     margin-top: 0.2rem;
-    color: #486151;
+    color: var(--muted);
     font-size: 0.875rem;
     font-weight: 400;
 }
@@ -100,6 +133,10 @@ tbody tr:last-child > * {
     text-align: right;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+}
+
+td.price {
+    font-family: var(--number-font);
 }
 
 .site-nav {
@@ -117,12 +154,12 @@ tbody tr:last-child > * {
 .site-nav-account {
     margin-top: 0.75rem;
     padding-top: 0.75rem;
-    border-top: 1px solid #c8d5cd;
+    border-top: 1px solid var(--border);
 }
 
 .breadcrumbs {
     margin-bottom: 1rem;
-    color: #3e5948;
+    color: var(--muted);
     font-size: 0.875rem;
 }
 
@@ -141,7 +178,7 @@ tbody tr:last-child > * {
 
 a,
 .text-button {
-    color: #24583a;
+    color: var(--accent);
 }
 
 .text-button {
@@ -169,42 +206,42 @@ a,
     width: min(100%, 24rem);
     min-height: 2.6rem;
     padding: 0.45rem 0.7rem;
-    border: 1px solid #85a18e;
+    border: 1px solid var(--control-border);
     border-radius: 0.35rem;
-    background: #fff;
+    background: var(--surface);
     color: inherit;
     font: inherit;
 }
 
 .primary-button {
     padding: 0.6rem 1rem;
-    border: 1px solid #24583a;
+    border: 1px solid var(--accent);
     border-radius: 0.35rem;
-    background: #24583a;
-    color: #fff;
+    background: var(--accent);
+    color: var(--surface);
     font: inherit;
     font-weight: 650;
     cursor: pointer;
 }
 
 :focus-visible {
-    outline: 2px solid #18281e;
+    outline: 2px solid var(--focus);
     outline-offset: 3px;
 }
 
 .errorlist {
-    color: #9b2923;
+    color: var(--error-ink);
 }
 .site-footer {
     margin-top: 2rem;
     padding: 1rem 0;
-    border-top: 1px solid #c8d5cd;
+    border-top: 1px solid var(--border);
 }
 
 .faq-list details + details {
     margin-top: 0.75rem;
     padding-top: 0.75rem;
-    border-top: 1px solid #e4eae2;
+    border-top: 1px solid var(--border);
 }
 
 .faq-list summary {
@@ -230,6 +267,7 @@ a,
 .account-total {
     font-size: 1.6rem;
     font-weight: 700;
+    font-family: var(--number-font);
     font-variant-numeric: tabular-nums;
 }
 
@@ -304,7 +342,7 @@ a,
     padding: 0.7rem 1rem;
     transform: translateY(calc(-100% - 1rem));
     border-radius: 0.35rem;
-    background: #fff;
+    background: var(--surface);
     font-weight: 650;
 }
 
@@ -317,16 +355,15 @@ a,
 }
 
 .entry-form [aria-invalid="true"] {
-    border-color: #9b2923;
+    border-color: var(--error-ink);
 }
 
-:root { background: #f5f4ed; color: #192e25; }
 .layout { width: min(100% - 2rem, 66rem); padding-block: 1.4rem 3rem; }
 .brand { display: flex; align-items: center; gap: .7rem; font-size: 1.15rem; font-weight: 750; margin-bottom: 1rem; }
-.brand-mark { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; color: white; background: #26593f; border-radius: .65rem .65rem .65rem .15rem; }
-.site-header { border-bottom: 1px solid #c9d3ca; padding-bottom: .9rem; margin-bottom: 1.25rem; }
+.brand-mark { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; color: var(--surface); background: var(--accent); border-radius: .65rem .65rem .65rem .15rem; }
+.site-header { border-bottom: 1px solid var(--border); padding-bottom: .9rem; margin-bottom: 1.25rem; }
 .site-nav a { font-weight: 560; text-decoration-thickness: 1px; text-underline-offset: .2rem; }
-.site-nav-account { background: #e7eee5; border: 0; border-radius: .55rem; padding: .6rem .85rem; }
+.site-nav-account { background: var(--tint); border: 0; border-radius: .55rem; padding: .6rem .85rem; }
 .intro { margin: 1.25rem 0 1.5rem; }
 h1 { max-width: 25ch; font-size: clamp(1.9rem, 4vw, 3rem); }
-.menu-heading { background: #e8eee5; }
+.menu-heading { background: var(--tint); }

@@ -13,7 +13,7 @@
     <li>
         <a class="dish-card" href="{% url 'menu_category' category.pk %}">
             <strong class="dish-name">{{ category.name }}</strong>
-            <span class="dish-category stock-value">Позиций доступно: {{ category.active_items }}</span>
+            <span class="dish-category">Позиций доступно: {{ category.active_items }}</span>
         </a>
     </li>
     {% empty %}

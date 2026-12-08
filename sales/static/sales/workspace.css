@@ -1,26 +1,11 @@
-@font-face {
-    font-family: Inter;
-    src: url("InterVariable.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 100 900;
-    font-display: swap;
-}
-
 .screen {
-    --surface: #fff;
-    --canvas: #f3f6f1;
-    --tint: #e9f1e8;
-    --border: #d8e2d8;
-    --ink: #172a21;
-    --muted: #496356;
-    --accent: #1c5138;
-    --accent-hover: #123f2a;
     --radius: 0.75rem;
     --touch: 2.75rem;
     min-height: 100vh;
     background: var(--canvas);
     color: var(--ink);
-    font: 0.975rem/1.5 Inter, system-ui, sans-serif;
+    font-size: 0.975rem;
+    line-height: 1.5;
 }
 
 .screen [hidden] {
@@ -40,16 +25,16 @@
     gap: 0.6rem 1.25rem;
     margin-bottom: 0.9rem;
     padding: 0.65rem 1rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--nav-surface);
     border-radius: var(--radius);
-    background: var(--surface);
+    background: var(--nav-surface);
 }
 
 .screen .brand {
     flex: 0 1 auto;
     gap: 0.6rem;
     margin: 0;
-    color: var(--ink);
+    color: var(--nav-text);
     font-size: 0.925rem;
     letter-spacing: -0.015em;
 }
@@ -73,13 +58,21 @@
     align-items: center;
     min-height: 2rem;
     padding-inline: 0.2rem;
-    color: var(--muted);
+    color: var(--nav-muted);
     font-weight: 550;
     text-decoration: none;
 }
 
 .screen .site-nav a:hover,
-.screen .site-nav .text-button:hover,
+.screen .site-nav .text-button:hover {
+    color: var(--nav-text);
+    text-decoration: underline;
+}
+
+.screen .site-nav :focus-visible {
+    outline-color: var(--nav-text);
+}
+
 .screen .breadcrumbs a:hover {
     color: var(--accent-hover);
     text-decoration: underline;
@@ -89,7 +82,7 @@
     flex-basis: 100%;
     margin: 0;
     padding: 0.25rem 0 0;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--nav-border);
     border-radius: 0;
     background: transparent;
 }
@@ -154,6 +147,7 @@
 .screen .menu-intro {
     padding: 1.3rem 1.4rem;
     border: 1px solid var(--border);
+    border-inline-start: 0.3rem solid var(--accent);
     border-radius: var(--radius);
     background: var(--tint);
 }
@@ -200,13 +194,13 @@
 .menu-navigation a:hover,
 .pos-categories button:hover,
 .secondary-action:hover {
-    border-color: #acbfad;
+    border-color: var(--hover-border);
     background: var(--tint);
 }
 
 .menu-navigation a[aria-current="page"],
 .pos-categories button[aria-pressed="true"] {
-    border-color: #acc4b2;
+    border-color: var(--selected-border);
     background: var(--tint);
     color: var(--accent-hover);
     font-weight: 730;
@@ -275,8 +269,8 @@
 }
 
 .dish-card:hover {
-    border-color: #9cb6a2;
-    background: #f8fbf7;
+    border-color: var(--hover-border);
+    background: var(--hover-surface);
 }
 
 .dish-card::after {
@@ -306,11 +300,10 @@
 
 .dish-price,
 .unit-price,
-.stock-value,
-.pos-quantity input,
 .stock-label b,
 .ticket-line-amount,
 .ticket-total output {
+    font-family: var(--number-font);
     font-variant-numeric: tabular-nums;
 }
 
@@ -354,15 +347,15 @@
     display: inline-block;
     padding: 0.28rem 0.65rem;
     border-radius: 0.5rem;
-    background: #f1efea;
-    color: #5b5042;
+    background: var(--neutral-surface);
+    color: var(--muted);
     font-size: 0.875rem;
     font-weight: 620;
 }
 
 .availability.is-available {
-    background: var(--tint);
-    color: var(--accent);
+    background: var(--success-surface);
+    color: var(--success-ink);
 }
 
 .pos-layout {
@@ -389,8 +382,8 @@
 
 .pos-row:has(input:focus-visible),
 .pos-row:has(input:not(:disabled)):hover {
-    border-color: #9cb6a2;
-    background: #f8fbf7;
+    border-color: var(--hover-border);
+    background: var(--hover-surface);
 }
 
 .pos-row label {
@@ -421,18 +414,19 @@
     width: 4.3rem;
     min-height: var(--touch);
     padding: 0.3rem;
-    border: 1px solid #a7baab;
+    border: 1px solid var(--control-border);
     border-radius: 0.55rem;
     background: var(--surface);
     color: var(--ink);
     font: inherit;
+    font-family: var(--number-font);
     font-variant-numeric: tabular-nums;
     text-align: center;
 }
 
 .pos-quantity input:disabled,
 .pos-quantity input:read-only {
-    background: #f0f3ef;
+    background: var(--neutral-surface);
     color: var(--muted);
 }
 
@@ -443,6 +437,12 @@
     flex-direction: column;
     min-height: min(31rem, calc(100dvh - 2rem));
     max-height: calc(100dvh - 2rem);
+}
+
+.screen .ticket > .menu-heading {
+    border-bottom-color: var(--nav-border);
+    background: var(--nav-surface);
+    color: var(--nav-text);
 }
 
 .ticket-body {
@@ -507,7 +507,7 @@
 }
 
 .ticket-controls:has(#result[data-state="price"]) .ticket-total output {
-    color: #815019;
+    color: var(--price-ink);
 }
 
 #send {
@@ -516,9 +516,9 @@
 }
 
 #send:disabled {
-    border-color: #d9e2d9;
-    background: #e8eee7;
-    color: #50665a;
+    border-color: var(--border);
+    background: var(--neutral-surface);
+    color: var(--muted);
     cursor: default;
 }
 
@@ -532,22 +532,22 @@
     margin-bottom: 0.55rem;
     padding: 0.55rem 0.65rem;
     border-radius: 0.55rem;
-    background: #eff3ee;
+    background: var(--neutral-surface);
 }
 
 #result[data-state="success"]:not(:empty) {
-    background: var(--tint);
-    color: var(--accent);
+    background: var(--success-surface);
+    color: var(--success-ink);
 }
 
 #result[data-state="price"]:not(:empty) {
-    background: #fff4dd;
-    color: #71430b;
+    background: var(--price-surface);
+    color: var(--price-ink);
 }
 
 #result[data-state="error"]:not(:empty) {
-    background: #fbeceb;
-    color: #8e2d28;
+    background: var(--error-surface);
+    color: var(--error-ink);
 }
 
 .ticket-links:has(:not([hidden])) {
@@ -627,7 +627,7 @@
 
 .report-period form input:not([type="hidden"]) {
     min-height: var(--touch);
-    border: 1px solid #a7baab;
+    border: 1px solid var(--control-border);
     border-radius: 0.625rem;
 }
 
@@ -663,6 +663,7 @@
     color: var(--accent);
     font-size: clamp(1.05rem, 3vw, 1.65rem);
     font-weight: 730;
+    font-family: var(--number-font);
     font-variant-numeric: tabular-nums;
 }
 
@@ -671,7 +672,7 @@
 }
 
 .report-detail thead {
-    background: #f6f8f5;
+    background: var(--hover-surface);
 }
 
 @media (min-width: 64rem) {
@@ -743,7 +744,7 @@
         max-height: 64dvh;
         overflow: auto;
         padding-bottom: max(0.8rem, env(safe-area-inset-bottom));
-        box-shadow: 0 -0.25rem 1rem #152a2110;
+        box-shadow: 0 -0.25rem 1rem #202b3e17;
     }
 
     .screen-pos .layout {

@@ -88,7 +88,7 @@ function redraw() {
                     {opacity: 1, transform: "translateY(0)"}
                 ], 160);
             } else {
-                animate(row, [{backgroundColor: "#e1eee0"}, {backgroundColor: "transparent"}], 220);
+                animate(row, [{backgroundColor: "var(--tint)"}, {backgroundColor: "transparent"}], 220);
             }
         }
         cents += lineCents;
