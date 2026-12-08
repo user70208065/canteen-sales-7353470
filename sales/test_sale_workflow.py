@@ -33,7 +33,8 @@ class SaleWorkflowTests(TestCase):
             "password": self.password,
             "csrfmiddlewaretoken": browser.cookies["csrftoken"].value,
         })
-        self.assertRedirects(response, reverse("account_entry"), fetch_redirect_response=False)
+        target = "sale_register" if username == self.cashier.username else "account_home"
+        self.assertRedirects(response, reverse(target), fetch_redirect_response=False)
         return browser
 
     def movement_form(self, browser, path, quantity):

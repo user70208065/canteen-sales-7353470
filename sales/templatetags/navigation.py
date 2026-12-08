@@ -27,6 +27,7 @@ LABELS = {
     "stock_receipt": "Поступление порций",
     "account_stock": "Остатки",
     "sale_register": "Регистрация продажи",
+    "pos_emulator": "Учебная касса",
     "sale_detail": "Чек",
 }
 PARENT_SECTIONS = {
@@ -41,6 +42,7 @@ PARENT_SECTIONS = {
     "stock_receipt": "account_home",
     "account_stock": "account_home",
     "sale_register": "account_home",
+    "pos_emulator": "account_home",
     "sale_detail": "account_home",
 }
 

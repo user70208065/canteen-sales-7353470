@@ -99,7 +99,7 @@ class AccountEntryTests(TestCase):
                 response = self.client.post(
                     reverse("login"), {"username": account.username, "password": password}
                 )
-                self.assertRedirects(response, reverse("account_entry"), fetch_redirect_response=False)
+                self.assertRedirects(response, reverse(route), fetch_redirect_response=False)
                 self.assertRedirects(self.client.get(reverse("account_entry")), reverse(route))
                 response = self.client.get(reverse("account_home"))
                 self.assertContains(response, "Личный кабинет")

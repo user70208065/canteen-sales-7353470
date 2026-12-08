@@ -11,6 +11,7 @@
     <div class="layout">
         <a class="skip-link" href="#main-content">К основному содержанию</a>
         <header class="site-header">
+            <div class="brand"><span class="brand-mark" aria-hidden="true">А</span><span>{{ canteen_settings.name }}</span></div>
             <nav class="site-nav" aria-label="Разделы для посетителей">
                 <a href="{% url 'home' %}">Учебное меню</a>
                 <a href="{% url 'menu_categories' %}">Категории блюд</a>
@@ -29,6 +30,7 @@
             <nav class="site-nav site-nav-account" aria-label="Действия сотрудника">
                 {% if perms.sales.add_sale and perms.sales.view_sale %}
                 <a href="{% url 'sale_register' %}">Регистрация продажи</a>
+                <a href="{% url 'pos_emulator' %}">Учебная касса</a>
                 {% endif %}
                 {% if perms.sales.view_sale %}
                 <a href="{% url 'account_home' %}">Личный кабинет</a>

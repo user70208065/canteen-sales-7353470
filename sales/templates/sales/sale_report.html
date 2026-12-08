@@ -14,11 +14,12 @@
         <li><a href="{% url 'sale_report_xlsx' %}?{{ export_query }}">Скачать XLSX</a></li>
         <li><a href="{% url 'sale_report_docx' %}?{{ export_query }}">Скачать DOCX</a></li>
     </ul>
-    <dl class="entry-form">
-        <dt>Чеков</dt><dd>{{ summary.sale_count }}</dd>
-        <dt>Порций</dt><dd>{{ summary.quantity }}</dd>
-        <dt>Выручка</dt><dd>{{ summary.revenue|floatformat:2 }}&nbsp;₽</dd>
+    <dl class="report-metrics">
+        <div><dt>Чеков</dt><dd>{{ summary.sale_count }}</dd></div>
+        <div><dt>Порций</dt><dd>{{ summary.quantity }}</dd></div>
+        <div><dt>Выручка</dt><dd>{{ summary.revenue|floatformat:2 }}&nbsp;₽</dd></div>
     </dl>
+    <p class="history-link"><a href="{% url 'sale_history' %}?{{ export_query }}">Открыть чеки за этот период</a></p>
     {% endif %}
 </section>
 {% if summary.items %}

@@ -3,13 +3,6 @@ from io import BytesIO
 from django.contrib.auth.decorators import login_required, permission_required
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.views.decorators.http import require_safe
-from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml import OxmlElement
-from docx.shared import Mm, Pt, RGBColor
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.utils import get_column_letter
 
 from .reporting import report_period_form, sales_summary
 
@@ -31,6 +24,9 @@ def add_excel_row(sheet, values):
 
 
 def format_excel_sheet(sheet, widths):
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
     sheet.sheet_view.showGridLines = False
     sheet.freeze_panes = "A2"
     for index, width in enumerate(widths, 1):
@@ -43,6 +39,8 @@ def format_excel_sheet(sheet, widths):
 
 
 def render_xlsx(summary, period):
+    from openpyxl import Workbook
+
     workbook = Workbook()
     overview = workbook.active
     overview.title = "Сводка"
@@ -81,6 +79,10 @@ def money_text(value):
 
 
 def add_docx_table(report, labels, rows, widths):
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.shared import Mm, Pt
+
     table = report.add_table(rows=1, cols=len(labels))
     table.style = "Table Grid"
     table.autofit = False
@@ -101,6 +103,9 @@ def add_docx_table(report, labels, rows, widths):
 
 
 def render_docx(summary, period):
+    from docx import Document
+    from docx.shared import Mm, Pt, RGBColor
+
     report = Document()
     section = report.sections[0]
     section.page_width, section.page_height = Mm(210), Mm(297)

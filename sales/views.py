@@ -2,10 +2,12 @@ from uuid import uuid4
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.views import LoginView
 from django.core.exceptions import ValidationError
 from django.db.models import Count, IntegerField, Q
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
@@ -57,14 +59,25 @@ def menu_product(request, pk):
     )
 
 
+def start_route(user):
+    if user.has_perms(("sales.add_sale", "sales.view_sale")):
+        return "sale_register"
+    if user.has_perm("sales.view_sale"):
+        return "account_home"
+    return "home"
+
+
+class StaffLoginView(LoginView):
+    template_name = "sales/login.html"
+
+    def get_default_redirect_url(self):
+        return reverse(start_route(self.request.user))
+
+
 @require_safe
 @login_required
 def account_entry(request):
-    if request.user.has_perms(("sales.add_sale", "sales.view_sale")):
-        return redirect("sale_register")
-    if request.user.has_perm("sales.view_sale"):
-        return redirect("account_home")
-    return redirect("home")
+    return redirect(start_route(request.user))
 
 
 @require_safe

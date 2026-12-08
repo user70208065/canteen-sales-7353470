@@ -1,0 +1,28 @@
+{% extends "sales/base.html" %}
+{% load static l10n %}
+{% block title %}Учебная касса · {{ canteen_settings.name }}{% endblock %}
+{% block content %}
+<header class="intro"><p class="organization">{{ canteen_settings.name }}</p><h1>Учебная касса</h1></header>
+<form id="pos" class="pos-layout" data-url="{% url 'pos_receive_receipt' %}" data-token="{{ token }}" data-user="{{ user.pk }}" data-limit="{{ max_items }}">
+  <section class="menu" aria-labelledby="catalog-title">
+    <header class="menu-heading"><h2 id="catalog-title">Меню кассы</h2><p>Укажите количество порций для чека.</p></header>
+    {% for product in products %}
+    <div class="pos-row">
+      <label for="qty-{{ product.pk }}"><strong>{{ product.name }}</strong><small>{{ product.category.name }} · {{ product.price|floatformat:2 }} ₽</small></label>
+      <small class="stock-label">Остаток <b>{{ product.stock_balance.quantity|default:0 }}</b></small>
+      <input id="qty-{{ product.pk }}" type="number" aria-label="Порций — {{ product.name }}" min="0" max="{{ max_quantity|unlocalize }}" value="0" step="1" inputmode="numeric" data-product="{{ product.pk }}" data-name="{{ product.name }}" data-price="{{ product.price|unlocalize }}" {% if not product.stock_balance.quantity %}disabled{% endif %}>
+    </div>
+    {% empty %}<p class="entry-form">В меню пока нет блюд.</p>{% endfor %}
+  </section>
+  <section class="menu ticket" aria-labelledby="ticket-title"><header class="menu-heading"><h2 id="ticket-title">Текущий чек</h2></header>
+    <div class="entry-form"><ul id="ticket-items"></ul>
+      <p class="ticket-total">Итого <output id="ticket-total">0,00 ₽</output></p>
+      <button class="primary-button" id="send" type="submit" disabled>Отправить чек</button>
+      <p id="result" role="status" aria-live="polite"></p><a id="sale-link" hidden>Открыть продажу</a>
+      <button type="button" id="new-ticket" hidden>Новый чек</button>
+    </div>
+  </section>
+</form>
+<noscript><p>Для эмулятора включите JavaScript или откройте <a href="{% url 'sale_register' %}">регистрацию продажи</a>.</p></noscript>
+<script defer src="{% static 'sales/pos.js' %}"></script>
+{% endblock %}

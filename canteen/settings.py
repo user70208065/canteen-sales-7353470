@@ -82,6 +82,8 @@ if database_url := os.environ.get("DATABASE_URL"):
             "HOST": connection.pop("host"),
             "PORT": connection.pop("port", "5432"),
             "OPTIONS": connection,
+            "CONN_MAX_AGE": 60,
+            "CONN_HEALTH_CHECKS": True,
         },
     }
 elif "POSTGRES_DB" in os.environ:

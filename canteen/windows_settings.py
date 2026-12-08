@@ -20,6 +20,7 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": USER_DATA_DIR / "canteen.sqlite3",
+        "OPTIONS": {"transaction_mode": "IMMEDIATE"},
     },
 }
 MEDIA_ROOT = USER_DATA_DIR / "media"

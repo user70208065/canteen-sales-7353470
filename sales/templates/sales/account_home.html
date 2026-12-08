@@ -15,6 +15,7 @@
         <p><a href="{% url 'sale_report' %}">Отчёт о продажах</a></p>
         {% if perms.sales.add_sale %}
         <a href="{% url 'sale_register' %}">Зарегистрировать продажу</a>
+        <p><a class="action-link" href="{% url 'pos_emulator' %}">Открыть учебную кассу</a></p>
         {% endif %}
     </div>
     {% if perms.sales.view_stockbalance %}

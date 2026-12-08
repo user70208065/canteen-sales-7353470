@@ -3,7 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 from django.views.generic import TemplateView
 
-from sales import documents, exports, feedback, reporting, views
+from sales import documents, exports, feedback, pos, reporting, views
 
 
 urlpatterns = [
@@ -22,13 +22,15 @@ urlpatterns = [
     path("feedback/received/", feedback.feedback_received, name="feedback_received"),
     path(
         "login/",
-        auth_views.LoginView.as_view(template_name="sales/login.html"),
+        views.StaffLoginView.as_view(),
         name="login",
     ),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("account/start/", views.account_entry, name="account_entry"),
     path("account/", views.account_home, name="account_home"),
     path("account/profile/", views.account_profile, name="account_profile"),
+    path("account/pos/", pos.emulator, name="pos_emulator"),
+    path("api/pos/v1/receipts/", pos.receive_receipt, name="pos_receive_receipt"),
     path("account/sales/", reporting.sale_history, name="sale_history"),
     path("account/sales/report/", reporting.sale_report, name="sale_report"),
     path("account/sales/report/xlsx/", exports.sale_report_export, {"file_type": "xlsx"}, name="sale_report_xlsx"),

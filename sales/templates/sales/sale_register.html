@@ -1,13 +1,17 @@
 {% extends "sales/base.html" %}
+{% load static %}
 
 {% block title %}Регистрация продажи{% endblock %}
 {% block content %}
 <header class="intro">
     <h1>Регистрация продажи</h1>
+    <p>Для чека из нескольких блюд откройте <a href="{% url 'pos_emulator' %}">учебную кассу</a>.</p>
 </header>
 <form class="menu entry-form" method="post">
     {% csrf_token %}
     {{ form.as_p }}
+    <p id="sale-preview" role="status"></p>
     <button type="submit" class="primary-button">Записать продажу</button>
 </form>
+<script defer src="{% static 'sales/sale-preview.js' %}"></script>
 {% endblock %}
