@@ -10,8 +10,8 @@
 <form id="pos" class="pos-layout" data-url="{% url 'pos_receive_receipt' %}" data-token="{{ token }}" data-user="{{ user.pk }}" data-limit="{{ max_items }}">
     <section class="menu pos-catalog" aria-labelledby="catalog-title">
         <header class="menu-heading">
-            <h2 id="catalog-title">Меню кассы</h2>
-            <p>Укажите количество порций для чека.</p>
+            <h2 id="catalog-title">Каталог</h2>
+            <p>Нажмите на блюдо, чтобы добавить порцию.</p>
         </header>
         {% if catalog_groups %}
         <div class="pos-categories" role="group" aria-label="Категории блюд" hidden>
@@ -25,11 +25,14 @@
             {% for group in catalog_groups %}
             {% for product in group.list %}
             <div class="pos-row" data-category="{{ group.grouper.pk }}">
-                <label for="qty-{{ product.pk }}">
-                    <small class="dish-category">{{ product.category.name }}</small>
-                    <strong class="dish-name">{{ product.name }}</strong>
-                    <span class="unit-price">{{ product.price|floatformat:2 }} ₽</span>
-                </label>
+                <button class="pos-pick" type="button" data-add-portion aria-controls="qty-{{ product.pk }}" aria-label="Добавить порцию — {{ product.name }}" aria-describedby="stock-{{ product.pk }}"{% if not product.stock_balance.quantity %} disabled{% endif %}>
+                    {% include "sales/dish_photo.html" with dish=product only %}
+                    <span class="pos-pick-info">
+                        <strong class="dish-name">{{ product.name }}</strong>
+                        <span class="unit-price">{{ product.price|floatformat:2 }} ₽</span>
+                    </span>
+                    <span class="pos-add-icon" aria-hidden="true">+</span>
+                </button>
                 <div class="pos-quantity">
                     <small id="stock-{{ product.pk }}" class="stock-label">Остаток <b>{{ product.stock_balance.quantity|default:0 }}</b></small>
                     <input id="qty-{{ product.pk }}" type="number" aria-label="Порций — {{ product.name }}" aria-describedby="stock-{{ product.pk }}" min="0" max="{{ max_quantity|unlocalize }}" value="0" step="1" inputmode="numeric" data-product="{{ product.pk }}" data-name="{{ product.name }}" data-price="{{ product.price|unlocalize }}"{% if not product.stock_balance.quantity %} disabled{% endif %}>

@@ -7,17 +7,20 @@
     <h1>{{ product.name }}</h1>
 </header>
 
-<section class="menu entry-form product-panel" aria-label="Сведения о блюде">
-    <dl class="product-facts">
-        <div>
-            <dt>Цена за порцию</dt>
-            <dd class="dish-price">{{ product.price|floatformat:"-2" }}&nbsp;₽</dd>
-        </div>
-        <div>
-            <dt>Наличие</dt>
-            <dd><span class="availability{% if available %} is-available{% endif %}">{% if available %}В наличии{% else %}Временно отсутствует{% endif %}</span></dd>
-        </div>
-    </dl>
-    <a class="secondary-action" href="{% url 'home' %}">Все блюда</a>
+<section class="menu product-panel" aria-label="Сведения о блюде">
+    {% include "sales/dish_photo.html" with dish=product featured=True only %}
+    <div class="entry-form">
+        <dl class="product-facts">
+            <div>
+                <dt>Цена за порцию</dt>
+                <dd class="dish-price">{{ product.price|floatformat:"-2" }}&nbsp;₽</dd>
+            </div>
+            <div>
+                <dt>Наличие</dt>
+                <dd><span class="availability{% if available %} is-available{% endif %}">{% if available %}В наличии{% else %}Временно отсутствует{% endif %}</span></dd>
+            </div>
+        </dl>
+        <a class="secondary-action" href="{% url 'home' %}">Все блюда</a>
+    </div>
 </section>
 {% endblock %}

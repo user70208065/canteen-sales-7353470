@@ -12,8 +12,10 @@
     {% for category in categories %}
     <li>
         <a class="dish-card" href="{% url 'menu_category' category.pk %}">
-            <strong class="dish-name">{{ category.name }}</strong>
-            <span class="dish-category">Позиций доступно: {{ category.active_items }}</span>
+            <div class="dish-info">
+                <strong class="dish-name">{{ category.name }}</strong>
+                <span class="dish-category">Позиций доступно: {{ category.active_items }}</span>
+            </div>
         </a>
     </li>
     {% empty %}

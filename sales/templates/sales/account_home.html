@@ -7,7 +7,7 @@
     <p>Вы вошли как {% if profile %}{{ profile.display_name }}{% else %}{{ user.get_short_name|default:user.username }}{% endif %}.</p>
 </header>
 <section class="menu account-overview" aria-labelledby="account-sales">
-    <div>
+    <div class="account-today">
         <h2 id="account-sales">{% if perms.sales.view_all_sales %}Продажи столовой сегодня{% else %}Мои продажи сегодня{% endif %}</h2>
         <p class="account-total">{{ sales_today }}</p>
     </div>

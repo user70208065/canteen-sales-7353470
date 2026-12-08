@@ -2,6 +2,10 @@
 
 const form = document.querySelector("#pos");
 const fields = Array.from(form.querySelectorAll("[data-product]"));
+const addPortions = Array.from(form.querySelectorAll("[data-add-portion]"), button => ({
+    button,
+    field: document.getElementById(button.getAttribute("aria-controls"))
+}));
 const send = document.querySelector("#send");
 const result = document.querySelector("#result");
 const link = document.querySelector("#sale-link");
@@ -94,6 +98,9 @@ function redraw() {
         cents += lineCents;
     }
 
+    for (const {button, field} of addPortions) {
+        button.disabled = field.disabled || field.readOnly || Number(field.value) >= Number(field.max);
+    }
     emptyTicket.hidden = ticketRows.size > 0;
     total.textContent = format.format(cents / 100);
     send.disabled = busy || (!receipt && !selection().length);
@@ -153,6 +160,12 @@ try {
 
 redraw();
 form.addEventListener("input", redraw);
+addPortions.forEach(({button, field}) => {
+    button.addEventListener("click", () => {
+        field.stepUp();
+        field.dispatchEvent(new Event("input", {bubbles: true}));
+    });
+});
 next.addEventListener("click", () => {
     sessionStorage.removeItem(storageKey);
     location.reload();

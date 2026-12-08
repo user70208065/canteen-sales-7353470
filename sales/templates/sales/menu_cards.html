@@ -2,9 +2,12 @@
     {% for item in menu_items %}
     <li>
         <a class="dish-card" href="{% url 'menu_product' item.pk %}">
-            <span class="dish-category">{{ item.category }}</span>
-            <strong class="dish-name">{{ item.name }}</strong>
-            <span class="dish-price">{{ item.price|floatformat:"-2" }}&nbsp;₽</span>
+            {% include "sales/dish_photo.html" with dish=item only %}
+            <div class="dish-info">
+                <span class="dish-category">{{ item.category }}</span>
+                <strong class="dish-name">{{ item.name }}</strong>
+                <span class="dish-price">{{ item.price|floatformat:"-2" }}&nbsp;₽</span>
+            </div>
         </a>
     </li>
     {% empty %}

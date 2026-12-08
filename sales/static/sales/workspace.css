@@ -25,7 +25,7 @@
     gap: 0.6rem 1.25rem;
     margin-bottom: 0.9rem;
     padding: 0.65rem 1rem;
-    border: 1px solid var(--nav-surface);
+    border: 1px solid var(--nav-border);
     border-radius: var(--radius);
     background: var(--nav-surface);
 }
@@ -67,10 +67,6 @@
 .screen .site-nav .text-button:hover {
     color: var(--nav-text);
     text-decoration: underline;
-}
-
-.screen .site-nav :focus-visible {
-    outline-color: var(--nav-text);
 }
 
 .screen .breadcrumbs a:hover {
@@ -145,11 +141,11 @@
 }
 
 .screen .menu-intro {
-    padding: 1.3rem 1.4rem;
-    border: 1px solid var(--border);
-    border-inline-start: 0.3rem solid var(--accent);
-    border-radius: var(--radius);
-    background: var(--tint);
+    margin-block: 1.35rem 1rem;
+}
+
+.screen .menu-intro h1 {
+    font-size: clamp(1.65rem, 3vw, 2.1rem);
 }
 
 .screen .organization {
@@ -157,19 +153,39 @@
     font-size: 0.875rem;
 }
 
-.menu-navigation,
-.pos-categories {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-}
-
 .menu-navigation {
-    margin-bottom: 1rem;
+    display: flex;
+    gap: 1.25rem;
+    margin-bottom: 1.1rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: thin;
 }
 
-.menu-navigation a,
-.pos-categories button,
+.menu-navigation a {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch);
+    padding: 0.25rem 0.1rem;
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 640;
+    text-decoration: none;
+    transition: border-color 140ms ease-out, color 140ms ease-out;
+}
+
+.menu-navigation a[aria-current="page"],
+.menu-navigation a:hover {
+    border-color: var(--accent);
+    color: var(--accent-hover);
+}
+
+.menu-navigation a:focus-visible {
+    outline-offset: -3px;
+}
+
 .secondary-action,
 .screen .action-link,
 .screen .primary-button {
@@ -177,33 +193,23 @@
     justify-content: center;
     align-items: center;
     min-height: var(--touch);
-    padding: 0.45rem 0.8rem;
+    padding: 0.45rem 0.85rem;
     border: 1px solid var(--border);
-    border-radius: 0.625rem;
+    border-radius: 0.55rem;
     background: var(--surface);
-    color: var(--accent);
+    color: var(--ink);
     font: inherit;
     font-size: 0.875rem;
-    font-weight: 620;
+    font-weight: 650;
     text-align: center;
     text-decoration: none;
     cursor: pointer;
     transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 110ms ease-out;
 }
 
-.menu-navigation a:hover,
-.pos-categories button:hover,
 .secondary-action:hover {
     border-color: var(--hover-border);
-    background: var(--tint);
-}
-
-.menu-navigation a[aria-current="page"],
-.pos-categories button[aria-pressed="true"] {
-    border-color: var(--selected-border);
-    background: var(--tint);
-    color: var(--accent-hover);
-    font-weight: 730;
+    background: var(--hover-surface);
 }
 
 .screen .primary-button,
@@ -220,13 +226,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .menu-navigation a:active,
     .pos-categories button:active,
+    .pos-pick:active:not(:disabled),
     .secondary-action:active,
     .screen .primary-button:active:not(:disabled),
     .screen .action-link:active,
-    .dish-card:active,
-    .pos-row:has(label:active) {
+    .dish-card:active {
         transform: scale(0.98);
     }
 }
@@ -252,7 +257,8 @@
 .pos-row {
     display: flex;
     flex-direction: column;
-    padding: 0.9rem 1rem;
+    min-width: 0;
+    overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
@@ -260,10 +266,8 @@
 }
 
 .dish-card {
-    position: relative;
     height: 100%;
-    min-height: 8rem;
-    padding-inline-end: 2rem;
+    min-height: 7rem;
     text-decoration: none;
     transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 110ms ease-out;
 }
@@ -273,16 +277,19 @@
     background: var(--hover-surface);
 }
 
-.dish-card::after {
-    position: absolute;
-    right: 1rem;
-    bottom: 1.2rem;
-    width: 0.42rem;
-    height: 0.42rem;
-    border-top: 1.5px solid var(--accent);
-    border-right: 1.5px solid var(--accent);
-    transform: rotate(45deg);
-    content: "";
+.dish-photo {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.dish-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0.85rem 1rem 1rem;
 }
 
 .dish-category {
@@ -319,7 +326,13 @@
 }
 
 .product-panel {
-    max-width: 39rem;
+    max-width: 54rem;
+}
+
+.product-panel:has(.dish-photo) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    align-items: center;
 }
 
 .product-facts {
@@ -365,34 +378,143 @@
     gap: 1rem;
 }
 
+.pos-catalog > .menu-heading {
+    padding-bottom: 0.55rem;
+    border-bottom: 0;
+}
+
 .pos-categories {
-    padding: 0.85rem 1rem 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(6.25rem, 1fr);
+    gap: 0.5rem;
+    margin-inline: 1rem;
+    padding: 0.25rem 0.15rem 0.3rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.pos-categories button {
+    display: flex;
+    align-items: end;
+    min-height: 4.4rem;
+    padding: 0.65rem 0.65rem;
+    border: 1px solid transparent;
+    border-radius: 0.55rem;
+    background: #e7edf9;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 720;
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 140ms ease-out, transform 110ms ease-out;
+}
+
+.pos-categories button:nth-child(4n + 2) { background: #fae2ab; }
+.pos-categories button:nth-child(4n + 3) { background: #d2edf3; }
+.pos-categories button:nth-child(4n + 4) { background: #d9efc9; }
+.pos-categories button:nth-child(4n + 5) { background: #e9def6; }
+
+.pos-categories button[aria-pressed="true"] {
+    border-color: var(--accent);
+    box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+.pos-categories button:hover {
+    border-color: var(--accent);
+}
+
+.pos-categories button:focus-visible {
+    outline-offset: -3px;
 }
 
 .pos-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
-    padding: 0.85rem 1rem 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.25rem), 1fr));
+    padding: 0.55rem 1rem 1rem;
 }
 
 .pos-row {
-    gap: 0.6rem;
-    padding: 0.725rem 0.8rem;
-    transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 110ms ease-out;
+    transition: border-color 140ms ease-out;
 }
 
-.pos-row:has(input:focus-visible),
-.pos-row:has(input:not(:disabled)):hover {
+.pos-row:focus-within,
+.pos-row:has(.pos-pick:not(:disabled)):hover {
     border-color: var(--hover-border);
+}
+
+.pos-pick {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    width: 100%;
+    min-height: var(--touch);
+    padding: 0;
+    border: 0;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color 140ms ease-out, transform 110ms ease-out;
+}
+
+.pos-pick:focus-visible {
+    outline-offset: -3px;
+}
+
+.pos-pick:disabled {
+    cursor: default;
+}
+
+.pos-pick:disabled .pos-add-icon {
+    display: none;
+}
+
+.pos-pick:not(:disabled):hover {
     background: var(--hover-surface);
 }
 
-.pos-row label {
-    flex: 1;
-    cursor: text;
+.pos-pick .dish-photo {
+    aspect-ratio: 3 / 2;
 }
 
-.pos-row label .dish-name {
-    margin-block: 0.15rem 0.4rem;
+.pos-pick-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.25rem;
+    width: 100%;
+    min-height: 4.2rem;
+    padding: 0.35rem 0.65rem 0.55rem;
+}
+
+.pos-pick:not(:has(.dish-photo)):not(:disabled) .pos-pick-info {
+    padding-inline-end: 2.5rem;
+}
+
+.pos-pick-info .dish-name {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.pos-add-icon {
+    position: absolute;
+    inset: 0.35rem 0.35rem auto auto;
+    display: grid;
+    width: 1.85rem;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--surface);
+    font-size: 1.2rem;
+    line-height: 1;
 }
 
 .pos-quantity {
@@ -401,7 +523,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 0.25rem 0.5rem;
-    padding-top: 0.55rem;
+    padding: 0.45rem 0.65rem;
     border-top: 1px solid var(--border);
 }
 
@@ -435,7 +557,7 @@
     top: 1rem;
     display: flex;
     flex-direction: column;
-    min-height: min(31rem, calc(100dvh - 2rem));
+    min-height: min(32rem, calc(100dvh - 2rem));
     max-height: calc(100dvh - 2rem);
 }
 
@@ -457,11 +579,21 @@
     list-style: none;
 }
 
+.ticket-items:not(:empty),
+#empty-ticket {
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+}
+
+#empty-ticket {
+    padding: 0.65rem 0.75rem;
+}
+
 .ticket-line {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.6rem;
-    padding: 0.625rem 0;
+    padding: 0.65rem 0.75rem;
     border-bottom: 1px solid var(--border);
 }
 
@@ -499,7 +631,7 @@
 }
 
 .ticket-total output {
-    color: var(--accent);
+    color: var(--ink);
     font-size: clamp(1.75rem, 2.5vw, 2rem);
     font-weight: 780;
     line-height: 1.2;
@@ -565,15 +697,17 @@
     padding: 1.3rem;
 }
 
-.screen .account-overview {
-    background: var(--tint);
-}
 
 .account-overview .account-total {
     margin: 0.15rem 0 0;
     color: var(--accent);
     font-size: 2.15rem;
     line-height: 1.1;
+}
+
+.account-today {
+    padding-inline-start: 0.9rem;
+    border-inline-start: 3px solid var(--accent);
 }
 
 .account-shortcuts {
@@ -650,6 +784,10 @@
     padding: 0.7rem 1rem;
     border: 1px solid var(--border);
     border-radius: 0.625rem;
+    background: var(--hover-surface);
+}
+
+.report-metrics div:last-child {
     background: var(--tint);
 }
 
@@ -715,8 +853,8 @@
         outline-offset: -2px;
     }
 
-    .screen .menu-intro {
-        padding: 1rem;
+    .product-panel:has(.dish-photo) {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .dish-grid {
@@ -762,14 +900,20 @@
         gap: 0.55rem;
     }
 
-    .pos-grid,
-    .pos-categories {
+    .pos-grid {
         padding-inline: 0.7rem;
     }
 
-    .dish-card,
-    .pos-row {
-        padding-inline-start: 0.7rem;
+    .pos-categories {
+        margin-inline: 0.7rem;
+    }
+
+    .menu-navigation {
+        gap: 0.85rem;
+    }
+
+    .dish-info {
+        padding: 0.7rem;
     }
 
     .report-detail .table-scroll table {
