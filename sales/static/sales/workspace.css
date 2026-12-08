@@ -32,19 +32,10 @@
 
 .screen .brand {
     flex: 0 1 auto;
-    gap: 0.6rem;
     margin: 0;
     color: var(--nav-text);
     font-size: 0.925rem;
     letter-spacing: -0.015em;
-}
-
-.screen .brand-mark {
-    flex: none;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 0.55rem;
-    background: var(--accent);
 }
 
 .screen .site-nav {
