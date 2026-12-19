@@ -1,0 +1,13 @@
+{% load static %}
+{% if dish.category.name == "Горячее" and dish.name == "Гречка с куриной котлетой" %}
+    {% static 'sales/dishes/buckwheat.webp' as photo %}
+{% elif dish.category.name == "Напитки" and dish.name == "Морс ягодный" %}
+    {% static 'sales/dishes/mors.webp' as photo %}
+{% elif dish.category.name == "Салаты" and dish.name == "Салат из свежих овощей" %}
+    {% static 'sales/dishes/salad.webp' as photo %}
+{% elif dish.category.name == "Супы" and dish.name == "Борщ со сметаной" %}
+    {% static 'sales/dishes/borscht.webp' as photo %}
+{% endif %}
+{% if photo %}
+<img class="dish-photo" src="{{ photo }}" alt="" decoding="async"{% if not featured %} loading="lazy"{% endif %}>
+{% endif %}

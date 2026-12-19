@@ -7,7 +7,7 @@
     <h1>Регистрация продажи</h1>
     <p>Для чека из нескольких блюд откройте <a href="{% url 'pos_emulator' %}">учебную кассу</a>.</p>
 </header>
-<form class="menu entry-form" method="post">
+<form class="menu entry-form sale-registration-form" method="post">
     {% csrf_token %}
     {{ form.as_p }}
     <p id="sale-preview" role="status"></p>
