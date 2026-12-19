@@ -63,6 +63,24 @@ class ReceiptIntegrationTests(TestCase):
                          (1, 3, Decimal("196.00")))
         self.assertContains(self.client.get(reverse("sale_history")), created.json()["sale_url"])
 
+    def test_two_portion_ticket_appears_once_in_manager_report(self):
+        Product.objects.filter(pk=self.soup.pk).update(price=Decimal("95.00"))
+        Product.objects.filter(pk=self.tea.pk).update(price=Decimal("55.00"))
+        payload = {"receipt_id": str(uuid4()), "items": [
+            {"product_id": self.soup.pk, "quantity": 1, "unit_price_cents": 9500},
+            {"product_id": self.tea.pk, "quantity": 1, "unit_price_cents": 5500},
+        ]}
+        first = self.send(payload, self.cashier)
+        repeated = self.send(payload, self.cashier)
+        self.assertEqual((first.status_code, repeated.status_code), (201, 200))
+        self.assertEqual(first.json()["sale_id"], repeated.json()["sale_id"])
+        self.assertEqual(self.balances(), {self.soup.pk: 3, self.tea.pk: 3})
+        self.assertEqual(StockMovement.objects.count(), 2)
+        self.client.force_login(self.manager)
+        summary = self.client.get(reverse("sale_report")).context["summary"]
+        self.assertEqual((summary["sale_count"], summary["quantity"], summary["revenue"]),
+                         (1, 2, Decimal("150.00")))
+
     def test_insufficient_second_item_rolls_back_whole_receipt(self):
         payload = self.receipt()
         payload["items"][1]["quantity"] = 5

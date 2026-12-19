@@ -6,11 +6,13 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
+from .document_cache import copies
 from .models import Document
 
 
@@ -77,6 +79,7 @@ def document_upload(request):
             document.file = ""
             document.content = uploaded.read()
             document.save()
+            transaction.on_commit(lambda: copies.prepare(document.pk, document.content))
         else:
             document.file.save(uploaded.name, uploaded, save=False)
             try:
@@ -96,10 +99,17 @@ def document_upload(request):
 def document_download(request, pk):
     document = get_object_or_404(Document.objects.visible_to(request.user), pk=pk)
     if document.content is not None:
-        data = BytesIO(document.content)
+        original = bytes(document.content)
+        data = copies.open(document.pk, original)
+        if data is None:
+            data = BytesIO(original)
+            source = "database"
+        else:
+            source = "working-copy"
     elif document.file:
         try:
             data = document.file.open("rb")
+            source = "local-file"
         except FileNotFoundError as error:
             raise Http404("Файл отсутствует.") from error
     else:
@@ -108,5 +118,6 @@ def document_download(request, pk):
         data, as_attachment=True, filename=document.original_name,
         content_type="application/octet-stream",
     )
+    response["X-Document-Source"] = source
     response["Cache-Control"] = "private, no-store"
     return response
