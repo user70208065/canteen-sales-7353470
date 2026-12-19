@@ -94,7 +94,9 @@ def launch(executable, work, env, sequence):
             stdout=log, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW,
         )
         try:
-            deadline = monotonic() + 65
+            # A cold PyInstaller extraction can exceed a minute on a busy disk.
+            timeout_seconds = 300
+            deadline = monotonic() + timeout_seconds
             while monotonic() < deadline:
                 text = output.read_text(encoding="utf-8", errors="replace")
                 address = re.search(r"http://127\.0\.0\.1:\d+/", text)
@@ -104,7 +106,7 @@ def launch(executable, work, env, sequence):
                     raise RuntimeError(text)
                 sleep(0.2)
             else:
-                raise RuntimeError(f"EXE не сообщил локальный адрес.\n{text}")
+                raise RuntimeError(f"EXE не сообщил локальный адрес за {timeout_seconds} с.\n{text}")
             yield address[0]
         finally:
             if process.poll() is None:
