@@ -40,13 +40,13 @@ analysis = Analysis(
     ],
 )
 
-# Django's generic hook can discover runtime databases at the source root.
+# Django's generic hook can discover databases, including the training snapshot.
 analysis.datas = [
     (name, source, kind)
     for name, source, kind in analysis.datas
     if not (
-        Path(name).parent == Path(".")
-        and (name.startswith("db.") or Path(name).suffix == ".db")
+        (Path(name).parent == Path(".") and name.startswith("db."))
+        or Path(name).suffix.lower() in {".db", ".sqlite", ".sqlite3"}
     )
 ]
 
